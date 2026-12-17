@@ -38,6 +38,8 @@ add("sda", 1863, 1,
 - reference: English Bible abbreviations (`Gen`, `Dan 8:14`, `Rev` …) are translated to Portuguese automatically; `PP`, `PK`, `DA`, `AA`, `GC`, `LS`, `SDAE`, `SDABC` expand to book titles.
 - options: `end` (makes a span), `m` (month), `d` (day), `approx: true` (shows "c.").
 
+After changing any CSS or JS file, bump the `?v=` number on its links in `index.html` so browsers don't mix the new page with old cached files.
+
 ## Running locally
 
 It is a static site with no build step. Open `index.html` through any local web server, for example:
