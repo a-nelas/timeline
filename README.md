@@ -11,7 +11,7 @@ Events sit along a coloured bar divided into eras. The black hole's glowing disk
 - Events sit right against the bar, coloured by category; they stack above and below only where they overlap in time. The prophetic periods (70 weeks, 2300 days, 1260 years …) are drawn as bars.
 - Zoom with the mouse wheel, trackpad or pinch, from the whole 6,000 years down to individual months; drag to move.
 - Click an event for its full date, description and Bible/book reference.
-- Search (accent-insensitive) and category filters.
+- Search (accent-insensitive); click a category at the bottom to jump to its period.
 - English / Portuguese toggle.
 - A real-time WebGL black hole: light rays are traced through curved space, so the accretion disk is lensed over and under the shadow and the stars bend around it. Resolution adapts to the device's speed.
 - The address bar keeps the current view, so any view can be shared as a link.

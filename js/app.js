@@ -118,18 +118,21 @@
       b.type = "button";
       b.className = "chip";
       b.style.setProperty("--c", c.color);
-      b.setAttribute("aria-pressed", !state.hidden[c.id]);
       var dot = document.createElement("span");
       dot.className = "dot";
       b.appendChild(dot);
       b.appendChild(document.createTextNode(c.name[I18N.lang]));
+      // Fly to the stretch of time this category covers.
       b.addEventListener("click", function () {
-        var visible = data.categories.filter(function (x) { return !state.hidden[x.id]; });
-        if (!state.hidden[c.id] && visible.length === 1) return; // keep at least one category
-        state.hidden[c.id] = !state.hidden[c.id];
-        b.setAttribute("aria-pressed", !state.hidden[c.id]);
-        tl.setHidden(state.hidden);
-        runSearch();
+        var a = Infinity, z = -Infinity;
+        data.events.forEach(function (ev) {
+          if (ev.cat !== c.id) return;
+          a = Math.min(a, ev.x0);
+          z = Math.max(z, ev.end !== undefined ? ev.x1 : ev.x0);
+        });
+        if (!isFinite(a)) return;
+        var span = Math.max(z - a, 8);
+        tl.animateTo((a + z) / 2, tl.width / (span * 1.12), 900);
       });
       nav.appendChild(b);
     });
