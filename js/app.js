@@ -44,8 +44,20 @@
     nowEl.classList.toggle("era-first", I18N.lang === "en" && a > 0);
   }
 
+  // The dot at the centre of the bar breathes gently, and pulses when the centre passes a key date.
+  var nowDot = $("now-dot"), lastPulse = 0;
+  function pulseDot() {
+    var t = performance.now();
+    if (t - lastPulse < 260) return;
+    lastPulse = t;
+    nowDot.classList.remove("pulse");
+    void nowDot.offsetWidth;           // restart the animation
+    nowDot.classList.add("pulse");
+  }
+
   var tl = new Timeline($("timeline"), data, {
     onSelect: function (ev) { select(ev ? ev.id : null); },
+    onKeyDate: pulseDot,
     onViewChange: function (center, ppy) {
       // Moving through time spins the black hole's disk.
       var px = center * ppy;

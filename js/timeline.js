@@ -187,7 +187,7 @@
   };
 
   P.changed = function () {
-    if (this.width) this.kick();
+    if (this.width) this.checkKeyDate(this.center());
     if (this.cb.onViewChange) this.cb.onViewChange(this.center(), this.ppy);
   };
 
@@ -295,7 +295,6 @@
     });
     ctx.restore();
 
-    this.drawNowDot(W / 2, ay);
 
     // Year labels just below the line
     ctx.save();
@@ -395,64 +394,24 @@
     });
   };
 
-  // The centre of the view: a glowing gold dot on the bar under the year number. While the
-  // view moves it flares up, throws a soft streak along the bar and sends out ripples.
-  P.drawNowDot = function (cx, cy) {
-    var ctx = this.ctx, m = this.motion || 0, t = performance.now() / 1000;
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    // Outer glow
-    var r = 22 + 22 * m;
-    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, "rgba(255,226,170," + (0.55 + 0.35 * m) + ")");
-    g.addColorStop(0.35, "rgba(255,190,110," + (0.18 + 0.22 * m) + ")");
-    g.addColorStop(1, "rgba(255,170,80,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    // Streak along the bar, growing with speed
-    if (m > 0.02) {
-      var len = 30 + 120 * m;
-      var sg = ctx.createLinearGradient(cx - len, 0, cx + len, 0);
-      sg.addColorStop(0, "rgba(255,214,154,0)");
-      sg.addColorStop(0.5, "rgba(255,236,200," + (0.7 * m) + ")");
-      sg.addColorStop(1, "rgba(255,214,154,0)");
-      ctx.fillStyle = sg;
-      ctx.fillRect(cx - len, cy - 1.5, len * 2, 3);
-      // Ripples moving outwards
-      for (var k = 0; k < 2; k++) {
-        var ph = (t * 1.6 + k / 2) % 1;
-        ctx.strokeStyle = "rgba(255,214,154," + (0.5 * m * (1 - ph)) + ")";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(cx, cy, 6 + ph * (18 + 14 * m), 0, Math.PI * 2); ctx.stroke();
-      }
-    }
-    ctx.restore();
-    // Core: hot white centre with a gold rim
-    ctx.save();
-    ctx.shadowColor = "rgba(255,214,154,1)"; ctx.shadowBlur = 12 + 12 * m;
-    var cr = 4.5 + 1.5 * m;
-    var cg = ctx.createRadialGradient(cx - 1, cy - 1, 0, cx, cy, cr);
-    cg.addColorStop(0, "#FFFFFF");
-    cg.addColorStop(0.45, "#FFF1D6");
-    cg.addColorStop(1, C.sun);
-    ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+  // Key dates: the start of every major event, sorted, for spotting when the centre passes one.
+  P.keyDates = function () {
+    if (this._keys) return this._keys;
+    this._keys = this.data.events.filter(function (ev) { return ev.imp === 1; })
+      .map(function (ev) { return ev.x0; }).sort(function (a, b) { return a - b; });
+    return this._keys;
   };
 
-  // Called whenever the view moves: flare the centre dot, then let it settle.
-  P.kick = function () {
-    this.motion = 1;
-    if (this.motionRaf) return;
-    var self = this, last = performance.now();
-    function step(now) {
-      var dt = Math.min(64, now - last); last = now;
-      self.motion *= Math.pow(0.92, dt / 16);
-      if (self.motion < 0.01) { self.motion = 0; self.motionRaf = null; self.render(); return; }
-      self.render();
-      self.motionRaf = requestAnimationFrame(step);
+  // Tell the page when the centre of the view crosses a key date.
+  P.checkKeyDate = function (c) {
+    var prev = this.lastCenter;
+    this.lastCenter = c;
+    if (prev === undefined || prev === c || !this.cb.onKeyDate) return;
+    var lo = Math.min(prev, c), hi = Math.max(prev, c), keys = this.keyDates();
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i] > hi) break;
+      if (keys[i] > lo) { this.cb.onKeyDate(); return; }
     }
-    this.motionRaf = requestAnimationFrame(step);
   };
 
   P.drawEvents = function (ay) {

@@ -1,13 +1,14 @@
 /*
  * Black hole background: NASA's scientific visualisation of a black hole and its accretion
  * disk, seen nearly edge-on (NASA Goddard Space Flight Center / Jeremy Schnittman, SVS 13326).
- * The video is a seamless loop of the disk orbiting. Dragging the timeline speeds the orbit
- * up, and it eases back to its natural pace when you let go.
+ * The video is a seamless loop of the disk orbiting. At rest it turns slowly; dragging the
+ * timeline spins it up hard, and it eases back down when you let go.
  */
 (function () {
   "use strict";
 
-  var MAX_RATE = 4;
+  var REST_RATE = 0.35;           // playback speed when nothing moves
+  var MAX_RATE = 6;               // playback speed at a fast drag
 
   function Space(video) {
     this.video = video;
@@ -34,15 +35,15 @@
   // Dragging the timeline by px pixels speeds the disk up.
   Space.prototype.spin = function (px) {
     if (this.reduce) return;
-    this.boost = Math.min(MAX_RATE - 1, this.boost + Math.abs(px) * 0.012);
+    this.boost = Math.min(MAX_RATE - REST_RATE, this.boost + Math.abs(px) * 0.04);
   };
 
   Space.prototype.loop = function (now) {
     var dt = Math.min(64, now - this.last);
     this.last = now;
-    if (this.boost > 0.001) this.boost *= Math.pow(0.94, dt / 16);
+    if (this.boost > 0.001) this.boost *= Math.pow(0.955, dt / 16);
     else this.boost = 0;
-    var rate = Math.round((1 + this.boost) * 100) / 100;
+    var rate = Math.round((REST_RATE + this.boost) * 100) / 100;
     if (this.video.playbackRate !== rate) this.video.playbackRate = rate;
     requestAnimationFrame(this.loop);
   };
