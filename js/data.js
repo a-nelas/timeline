@@ -26,18 +26,19 @@
     { id: "prophecy",     color: "#D2C2A4", name: { en: "Prophetic periods & signs", pt: "Períodos proféticos e sinais" } }
   ];
 
+  // Each era is coloured like the category with the most events in it.
   var eras = [
-    { start: -4004, end: -2348, name: { en: "Before the Flood", pt: "Antes do Dilúvio" } },
-    { start: -2348, end: -1445, name: { en: "Patriarchs", pt: "Patriarcas" } },
-    { start: -1445, end: -1050, name: { en: "Exodus & Judges", pt: "Êxodo e Juízes" } },
-    { start: -1050, end: -586,  name: { en: "Kingdoms of Israel & Judah", pt: "Reinos de Israel e Judá" } },
-    { start: -586,  end: -400,  name: { en: "Exile & Return", pt: "Exílio e Regresso" } },
-    { start: -400,  end: -4,    name: { en: "Between the Testaments", pt: "Entre os Testamentos" } },
-    { start: -4,    end: 100,   name: { en: "Christ & the Apostles", pt: "Cristo e os Apóstolos" } },
-    { start: 100,   end: 538,   name: { en: "Early Church", pt: "Igreja Primitiva" } },
-    { start: 538,   end: 1517,  name: { en: "Middle Ages", pt: "Idade Média" } },
-    { start: 1517,  end: 1798,  name: { en: "Reformation", pt: "Reforma" } },
-    { start: 1798,  end: 2026,  name: { en: "Time of the End", pt: "Tempo do Fim" } }
+    { start: -4004, end: -2348, cat: "antediluvian", name: { en: "Before the Flood", pt: "Antes do Dilúvio" } },
+    { start: -2348, end: -1445, cat: "patriarchs", name: { en: "Patriarchs", pt: "Patriarcas" } },
+    { start: -1445, end: -1050, cat: "kings", name: { en: "Exodus & Judges", pt: "Êxodo e Juízes" } },
+    { start: -1050, end: -586,  cat: "kings", name: { en: "Kingdoms of Israel & Judah", pt: "Reinos de Israel e Judá" } },
+    { start: -586,  end: -400,  cat: "prophets", name: { en: "Exile & Return", pt: "Exílio e Regresso" } },
+    { start: -400,  end: -4,    cat: "kings", name: { en: "Between the Testaments", pt: "Entre os Testamentos" } },
+    { start: -4,    end: 100,   cat: "jesus", name: { en: "Christ & the Apostles", pt: "Cristo e os Apóstolos" } },
+    { start: 100,   end: 538,   cat: "catholic", name: { en: "Early Church", pt: "Igreja Primitiva" } },
+    { start: 538,   end: 1517,  cat: "catholic", name: { en: "Middle Ages", pt: "Idade Média" } },
+    { start: 1517,  end: 1798,  cat: "protestant", name: { en: "Reformation", pt: "Reforma" } },
+    { start: 1798,  end: 2026,  cat: "sda", name: { en: "Time of the End", pt: "Tempo do Fim" } }
   ];
 
   var events = [];

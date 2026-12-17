@@ -21,10 +21,10 @@
     shadow: "rgba(0,3,12,0.92)"
   };
 
-  // Era colours sweep through the spectrum, violet at Creation to red at the time of the end.
-  function eraColor(i, n, alpha) {
-    var h = 268 - (i / (n - 1)) * 260;
-    return "hsla(" + h.toFixed(0) + ",72%,64%," + (alpha == null ? 1 : alpha) + ")";
+  // "#RRGGBB" with an alpha, as rgba().
+  function withAlpha(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -187,6 +187,7 @@
   };
 
   P.changed = function () {
+    if (this.width) this.kick();
     if (this.cb.onViewChange) this.cb.onViewChange(this.center(), this.ppy);
   };
 
@@ -269,7 +270,8 @@
     // The line itself: one coloured segment per era, split by small gaps and fading
     // towards the screen edges. Era names are shown on hover instead of on the bar.
     ctx.save();
-    var n = this.data.eras.length;
+    var catColor = {};
+    this.data.categories.forEach(function (c) { catColor[c.id] = c.color; });
     // A dark bed under the bar keeps the colours and the gaps legible over the bright disk.
     ctx.fillStyle = "rgba(0,2,10,0.6)";
     ctx.fillRect(0, ay - 3.5, W, 7);
@@ -280,26 +282,20 @@
       if (x1 < 0 || x0 > W) return;
       var g = x1 - x0 > 8 ? 2 : 0;
       var l = Math.max(x0 + g, -10), r = Math.min(x1 - g, W + 10);
+      var col = catColor[era.cat] || C.text;
       var grad = ctx.createLinearGradient(0, 0, W, 0);
-      grad.addColorStop(0, eraColor(i, n, 0.3));
-      grad.addColorStop(0.28, eraColor(i, n, 1));
-      grad.addColorStop(0.72, eraColor(i, n, 1));
-      grad.addColorStop(1, eraColor(i, n, 0.3));
+      grad.addColorStop(0, withAlpha(col, 0.3));
+      grad.addColorStop(0.28, col);
+      grad.addColorStop(0.72, col);
+      grad.addColorStop(1, withAlpha(col, 0.3));
       ctx.fillStyle = grad;
-      ctx.shadowColor = eraColor(i, n, 0.6);
+      ctx.shadowColor = withAlpha(col, 0.6);
       ctx.shadowBlur = 8;
       ctx.fillRect(l, ay - 2, r - l, 4);
     });
     ctx.restore();
 
-    // The centre of the view: a small gold mark on the bar under the year number.
-    ctx.save();
-    ctx.shadowColor = "rgba(255,214,154,0.9)"; ctx.shadowBlur = 10;
-    ctx.fillStyle = C.sun;
-    ctx.beginPath();
-    ctx.arc(W / 2, ay, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    this.drawNowDot(W / 2, ay);
 
     // Year labels just below the line
     ctx.save();
@@ -397,6 +393,66 @@
       }
       ctx.globalAlpha = 1;
     });
+  };
+
+  // The centre of the view: a glowing gold dot on the bar under the year number. While the
+  // view moves it flares up, throws a soft streak along the bar and sends out ripples.
+  P.drawNowDot = function (cx, cy) {
+    var ctx = this.ctx, m = this.motion || 0, t = performance.now() / 1000;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    // Outer glow
+    var r = 22 + 22 * m;
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, "rgba(255,226,170," + (0.55 + 0.35 * m) + ")");
+    g.addColorStop(0.35, "rgba(255,190,110," + (0.18 + 0.22 * m) + ")");
+    g.addColorStop(1, "rgba(255,170,80,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    // Streak along the bar, growing with speed
+    if (m > 0.02) {
+      var len = 30 + 120 * m;
+      var sg = ctx.createLinearGradient(cx - len, 0, cx + len, 0);
+      sg.addColorStop(0, "rgba(255,214,154,0)");
+      sg.addColorStop(0.5, "rgba(255,236,200," + (0.7 * m) + ")");
+      sg.addColorStop(1, "rgba(255,214,154,0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(cx - len, cy - 1.5, len * 2, 3);
+      // Ripples moving outwards
+      for (var k = 0; k < 2; k++) {
+        var ph = (t * 1.6 + k / 2) % 1;
+        ctx.strokeStyle = "rgba(255,214,154," + (0.5 * m * (1 - ph)) + ")";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, 6 + ph * (18 + 14 * m), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    // Core: hot white centre with a gold rim
+    ctx.save();
+    ctx.shadowColor = "rgba(255,214,154,1)"; ctx.shadowBlur = 12 + 12 * m;
+    var cr = 4.5 + 1.5 * m;
+    var cg = ctx.createRadialGradient(cx - 1, cy - 1, 0, cx, cy, cr);
+    cg.addColorStop(0, "#FFFFFF");
+    cg.addColorStop(0.45, "#FFF1D6");
+    cg.addColorStop(1, C.sun);
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
+  // Called whenever the view moves: flare the centre dot, then let it settle.
+  P.kick = function () {
+    this.motion = 1;
+    if (this.motionRaf) return;
+    var self = this, last = performance.now();
+    function step(now) {
+      var dt = Math.min(64, now - last); last = now;
+      self.motion *= Math.pow(0.92, dt / 16);
+      if (self.motion < 0.01) { self.motion = 0; self.motionRaf = null; self.render(); return; }
+      self.render();
+      self.motionRaf = requestAnimationFrame(step);
+    }
+    this.motionRaf = requestAnimationFrame(step);
   };
 
   P.drawEvents = function (ay) {

@@ -2,7 +2,7 @@
 
 A zoomable timeline from Creation to today, drawn across a black hole, with the dates used by Seventh-day Adventists: Adam and Eve, the patriarchs, prophets and kings, Jesus and the apostles, and key dates of the Catholic Church, the Protestant Reformation and the Seventh-day Adventist Church. Available in English and Portuguese.
 
-Events sit along a coloured bar divided into eras. The black hole's glowing disk lies along the line; dragging through time spins the disk and swings the view around the hole, bending the stars behind it.
+Events sit along a coloured bar divided into eras. Behind it, NASA's visualisation of a black hole turns; dragging through time speeds it up.
 
 **Live site:** https://a-nelas.github.io/timeline/
 
@@ -13,7 +13,7 @@ Events sit along a coloured bar divided into eras. The black hole's glowing disk
 - Click an event for its full date, description and Bible/book reference.
 - Search (accent-insensitive); click a category at the bottom to jump to its period.
 - English / Portuguese toggle.
-- A real-time WebGL black hole: light rays are traced through curved space, so the accretion disk is lensed over and under the shadow and the stars bend around it. Resolution adapts to the device's speed.
+- NASA's scientific visualisation of a black hole, seen nearly edge-on, looping behind the bar; dragging through time speeds up the disk's orbit.
 - The address bar keeps the current view, so any view can be shared as a link.
 
 ## How the dates were chosen
@@ -56,10 +56,11 @@ then visit http://localhost:8000.
 - `css/style.css`: styles and glass panels
 - `js/i18n.js`: English/Portuguese interface text, date formatting, reference translation
 - `js/data.js`: categories, eras and events
-- `js/space.js`: the WebGL black hole background
+- `js/space.js`: plays the black hole video and speeds it up while dragging
+- `media/`: the NASA black hole video
 - `js/timeline.js`: the canvas timeline (zoom, drag with momentum, label placement)
 - `js/app.js`: search, filters, detail panel, URL state
 
 ## Credits
 
-Font: Instrument Sans from Google Fonts. The black hole is generated in the browser; no images are used.
+Font: Instrument Sans from Google Fonts. Black hole: NASA's Goddard Space Flight Center / Jeremy Schnittman, [SVS 13326](https://svs.gsfc.nasa.gov/13326).
