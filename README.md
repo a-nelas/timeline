@@ -56,7 +56,7 @@ then visit http://localhost:8000.
 - `css/style.css`: styles and glass panels
 - `js/i18n.js`: English/Portuguese interface text, date formatting, reference translation
 - `js/data.js`: categories, eras and events
-- `js/space.js`: plays the black hole video and speeds it up while dragging
+- `js/space.js`: plays the black hole video, blending its frames in WebGL so it speeds up and slows down smoothly while dragging
 - `media/`: the NASA black hole video
 - `js/timeline.js`: the canvas timeline (zoom, drag with momentum, label placement)
 - `js/app.js`: search, filters, detail panel, URL state

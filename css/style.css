@@ -53,9 +53,11 @@ button { font: inherit; color: inherit; }
   opacity: 0; transition: opacity 1.6s ease;
 }
 .space.ready { opacity: 1; }
+/* When WebGL is available the video is drawn here, blended frame to frame, over the plain video. */
+.space-gl { object-fit: fill; }
 /* Tall screens: keep the whole hole in view instead of cropping to the shadow. */
 @media (max-aspect-ratio: 1/1) {
-  .space { object-fit: contain; transform: scale(2); }
+  video.space { object-fit: contain; transform: scale(2); }
 }
 .timeline { position: fixed; inset: 0; z-index: 1; }
 .tl-canvas { display: block; touch-action: none; cursor: grab; outline: none; }
