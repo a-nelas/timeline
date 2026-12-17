@@ -326,17 +326,102 @@
     ctx.restore();
   };
 
+  // Each prophetic period gets a fixed row, worked out once from the dates alone: the most
+  // important periods take the top rows, and periods that don't overlap share a row.
+  P.prophecySlots = function () {
+    if (this._slots) return this._slots;
+    var periods = this.data.events.filter(function (ev) { return ev.cat === "prophecy" && ev.end !== undefined; });
+    periods.sort(function (a, b) { return a.imp - b.imp || a.x0 - b.x0 || (b.x1 - b.x0) - (a.x1 - a.x0); });
+    var rows = [], slot = {};
+    periods.forEach(function (ev) {
+      for (var r = 0; ; r++) {
+        rows[r] = rows[r] || [];
+        var clash = rows[r].some(function (o) { return ev.x0 < o.x1 + 20 && ev.x1 + 20 > o.x0; });
+        if (!clash) { rows[r].push(ev); slot[ev.id] = r; break; }
+      }
+    });
+    this._slots = { periods: periods, slot: slot, n: rows.length };
+    return this._slots;
+  };
+
+  P.drawPeriods = function (band, minImp, color) {
+    var ctx = this.ctx, W = this.width, self = this, lang = I18N.lang;
+    var matches = this.matches, showDates = this.ppy >= 3;
+    var occ = {};
+    var list = band.slots.periods.filter(function (ev) {
+      return ev.imp <= minImp || ev.id === self.selected || (matches && matches.has(ev.id));
+    });
+    // Bars first, so labels can avoid them.
+    list.forEach(function (ev) {
+      var r = band.slots.slot[ev.id];
+      (occ[r] = occ[r] || []).push([self.x(ev.x0) - 3, self.x(ev.x1) + 3]);
+    });
+    list.forEach(function (ev) {
+      var r = band.slots.slot[ev.id], y = band.top + r * ROW_H;
+      var x0 = self.x(ev.x0), x1 = Math.max(self.x(ev.x1), x0 + 4);
+      if (x1 < -10 || x0 > W + 10) return;
+      var isSel = ev.id === self.selected;
+      var alpha = !matches || matches.has(ev.id) ? 1 : 0.16;
+      var bh = 16;
+      ctx.globalAlpha = alpha * 0.42;
+      roundRect(ctx, x0, y - bh / 2, x1 - x0, bh, bh / 2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.globalAlpha = alpha * 0.95;
+      ctx.strokeStyle = isSel ? C.sun : color; ctx.lineWidth = isSel ? 2 : 1; ctx.stroke();
+      self.hits.push({ ev: ev, x0: x0, x1: x1, y0: y - bh / 2 - 3, y1: y + bh / 2 + 3 });
+
+      // Label inside the bar if it fits, otherwise beside it where the row is clear.
+      var titleFont = (ev.imp === 1 ? "600 14px " : ev.imp === 2 ? "500 13px " : "400 12.5px ") + SANS;
+      var dateFont = "400 12px " + SANS;
+      var title = ev.title[lang], date = showDates ? ev.shortDate : "";
+      var tw = self.measure(title, titleFont);
+      var lwid = tw + (date ? self.measure(date, dateFont) + 7 : 0);
+      var vis0 = Math.max(x0, 0), vis1 = Math.min(x1, W), lx = null;
+      var clear = function (a, b) {
+        return !occ[r].some(function (o) { return o[0] < b && o[1] > a && !(o[0] === x0 - 3 && o[1] === x1 + 3); });
+      };
+      if (vis1 - vis0 > lwid + 18) lx = clamp(vis0 + 9, x0 + 9, x1 - lwid - 9);
+      else if (x1 + 7 + lwid < W - 4 && clear(x1, x1 + 10 + lwid)) lx = x1 + 7;
+      else if (x0 - 7 - lwid > 4 && clear(x0 - 10 - lwid, x0)) lx = x0 - 7 - lwid;
+      ctx.globalAlpha = alpha;
+      if (lx !== null) {
+        occ[r].push([lx - 3, lx + lwid + 3]);
+        ctx.save();
+        ctx.shadowColor = C.shadow; ctx.shadowBlur = 6;
+        ctx.textBaseline = "middle";
+        ctx.font = titleFont;
+        ctx.fillStyle = isSel ? C.sun : C.text;
+        haloText(ctx, title, lx, y + 1);
+        if (date) { ctx.font = dateFont; ctx.fillStyle = C.muted; haloText(ctx, date, lx + tw + 7, y + 1); }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    });
+  };
+
   P.drawEvents = function (ay) {
     var ctx = this.ctx, W = this.width, H = this.height, self = this;
     var lang = I18N.lang;
     var cats = {};
     this.data.categories.forEach(function (c) { cats[c.id] = c; });
 
-    // Rows alternate around the bar: above, below, above, below ... moving outwards.
-    var upN = Math.max(1, Math.floor((ay - FIRST_UP - this.padTop) / ROW_H) + 1);
-    var downN = Math.max(1, Math.floor((H - this.padBottom - ay - FIRST_DOWN) / ROW_H) + 1);
     // Zoomed out: only the major events, close to the bar. Zooming in brings in the rest.
     var minImp = this.ppy < 1.2 ? 1 : this.ppy < 5 ? 2 : 3;
+
+    // The prophetic periods live in a fixed band in the middle of the lower half, each in
+    // its own row, so they never move while the view is dragged.
+    var band = null;
+    if (!this.hidden.prophecy) {
+      var slots = this.prophecySlots();
+      var lowTop = ay + FIRST_DOWN, lowBot = H - this.padBottom;
+      var bandTop = lowTop + Math.max(0, (lowBot - lowTop - slots.n * ROW_H) / 2) + ROW_H / 2;
+      band = { slots: slots, top: bandTop };
+    }
+
+    // Rows alternate around the bar: above, below, above, below ... moving outwards.
+    var upN = Math.max(1, Math.floor((ay - FIRST_UP - this.padTop) / ROW_H) + 1);
+    var downLimit = band ? band.top - ROW_H : H - this.padBottom;
+    var downN = Math.max(1, Math.floor((downLimit - ay - FIRST_DOWN) / ROW_H) + 1);
     var perSide = this.ppy < 1.2 ? 3 : this.ppy < 5 ? 5 : Infinity;
     var order = [];
     for (var k = 0; k < Math.max(upN, downN); k++) {
@@ -346,7 +431,9 @@
 
     var showDates = this.ppy >= 3;
     var matches = this.matches;
-    var items = this.data.events.filter(function (ev) { return !self.hidden[ev.cat]; }).map(function (ev) {
+    var isPeriod = function (ev) { return ev.cat === "prophecy" && ev.end !== undefined; };
+    if (band) this.drawPeriods(band, minImp, cats.prophecy.color);
+    var items = this.data.events.filter(function (ev) { return !self.hidden[ev.cat] && !isPeriod(ev); }).map(function (ev) {
       var x0 = self.x(ev.x0), x1 = ev.end !== undefined ? self.x(ev.x1) : x0;
       var forced = ev.id === self.selected || (matches && matches.has(ev.id));
       return { ev: ev, x0: x0, x1: x1, match: !matches || matches.has(ev.id), forced: forced };
@@ -354,14 +441,11 @@
       return it.x1 > -400 && it.x0 < W + 20 && (it.ev.imp <= minImp || it.forced);
     });
 
-    // Most important first, so it gets the rows nearest the bar; the long prophetic
-    // periods go last so they don't push people and events away from the line.
+    // Most important first, so it gets the rows nearest the bar.
     items.sort(function (a, b) {
       if (a.match !== b.match) return a.match ? -1 : 1;
       if (a.ev.id === self.selected) return -1;
       if (b.ev.id === self.selected) return 1;
-      var pa = a.ev.cat === "prophecy", pb = b.ev.cat === "prophecy";
-      if (pa !== pb) return pa ? 1 : -1;
       if (a.ev.imp !== b.ev.imp) return a.ev.imp - b.ev.imp;
       return a.x0 - b.x0;
     });
@@ -370,11 +454,9 @@
       for (var i = 0; i < row.occ.length; i++) if (a < row.occ[i][1] && b > row.occ[i][0]) return false;
       return true;
     }
-    // Prophetic periods may use one row more on each side than the rest.
-    var limit = perSide;
     function place(a, b) {
       for (var r = 0; r < order.length; r++) {
-        if (order[r].k < limit && free(order[r], a, b)) { order[r].occ.push([a, b]); return order[r]; }
+        if (order[r].k < perSide && free(order[r], a, b)) { order[r].occ.push([a, b]); return order[r]; }
       }
       return null;
     }
@@ -382,7 +464,6 @@
     var drawList = [];
     items.forEach(function (it) {
       var ev = it.ev;
-      limit = ev.cat === "prophecy" ? perSide + 1 : perSide;
       var titleFont = (ev.imp === 1 ? "600 14px " : ev.imp === 2 ? "500 13px " : "400 12.5px ") + SANS;
       var dateFont = "400 12px " + SANS;
       var title = ev.title[lang];
