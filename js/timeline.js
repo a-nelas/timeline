@@ -400,15 +400,20 @@
     var nameFont = "500 13px " + SANS;
     var laneName = lane.cat.name[lang];
     var lw = this.measure(laneName, nameFont) + 26;
-    var nameRow = 0;
-    rows[nameRow].push([0, lw + 6]);
+    var nameRow = 0;  // decided after the events are placed, so events win the space
 
     var showDates = this.ppy >= 3;
     var matches = this.matches;
+    // Zoomed out: only the major events, on one row. Zooming in brings in the rest.
+    var minImp = this.ppy < 1.2 ? 1 : this.ppy < 5 ? 2 : 3;
+    var maxRows = this.ppy < 1.2 ? 1 : this.ppy < 5 ? 2 : rowsN;
     var items = events.map(function (ev) {
       var x0 = self.x(ev.x0), x1 = ev.end !== undefined ? self.x(ev.x1) : x0;
-      return { ev: ev, x0: x0, x1: x1, match: !matches || matches.has(ev.id) };
-    }).filter(function (it) { return it.x1 > -400 && it.x0 < W + 20; });
+      var forced = ev.id === self.selected || (matches && matches.has(ev.id));
+      return { ev: ev, x0: x0, x1: x1, match: !matches || matches.has(ev.id), forced: forced };
+    }).filter(function (it) {
+      return it.x1 > -400 && it.x0 < W + 20 && (it.ev.imp <= minImp || it.forced);
+    });
 
     items.sort(function (a, b) {
       if (a.match !== b.match) return a.match ? -1 : 1;
@@ -426,7 +431,8 @@
       return true;
     }
     function place(a, b) {
-      for (var r = 0; r < rowsN; r++) if (free(r, a, b)) { rows[r].push([a, b]); return r; }
+      var n = Math.min(rowsN, maxRows);
+      for (var r = 0; r < n; r++) if (free(r, a, b)) { rows[r].push([a, b]); return r; }
       return -1;
     }
 
@@ -457,6 +463,7 @@
         }
         if (r >= 0) d.label = true;
         else r = place(bx0 - 1, bx1 + 1);
+        if (r < 0 && !it.forced) return;
         d.row = r; d.bx0 = bx0; d.bx1 = bx1;
       } else {
         var x = it.x0;
@@ -464,11 +471,15 @@
         var leftSide = x + 10 + lwid > W - 4 && x - 10 - lwid > 4;
         r = offLeft ? -1 : leftSide ? place(x - 10 - lwid - 4, x + 7) : place(x - 7, x + 10 + lwid + 4);
         if (r >= 0) d.label = true;
-        else r = place(x - 6, x + 6);
+        else if (it.forced) r = place(x - 6, x + 6);
+        else return;  // no room for its name: leave it out rather than stack a bare dot
         d.row = r; d.labelX = leftSide ? x - 10 - lwid : x + 10;
       }
       drawList.push(d);
     });
+
+    nameRow = -1;
+    for (var nr = 0; nr < rowsN; nr++) if (free(nr, 0, lw + 6)) { nameRow = nr; break; }
 
     // Stems from important events to the axis
     ctx.lineWidth = 1;
@@ -548,8 +559,8 @@
     }
 
     // Lane name
-    var ny = rowY(nameRow);
-    if (lane.empty) ny = up ? lane.top + lane.h / 2 : lane.top + lane.h / 2;
+    if (nameRow < 0 && !lane.empty) return;  // events fill the left edge: skip the name
+    var ny = lane.empty ? lane.top + lane.h / 2 : rowY(nameRow);
     ctx.save();
     ctx.shadowColor = C.shadow; ctx.shadowBlur = 6;
     ctx.fillStyle = color;

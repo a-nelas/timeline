@@ -312,11 +312,8 @@
   $("list-close").addEventListener("click", function () { setView("timeline"); });
 
   /* ---------------------------------------------------------------- */
-  /* Zoom buttons, about                                               */
+  /* About                                                             */
   /* ---------------------------------------------------------------- */
-  $("zoom-in").addEventListener("click", function () { tl.zoomBy(2); });
-  $("zoom-out").addEventListener("click", function () { tl.zoomBy(0.5); });
-  $("zoom-fit").addEventListener("click", function () { tl.fit(true); });
   $("about-btn").addEventListener("click", function () { $("about").showModal(); });
 
   /* ---------------------------------------------------------------- */
