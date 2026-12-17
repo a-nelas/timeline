@@ -2,7 +2,7 @@
 
 A zoomable timeline from Creation to today, with the dates used by Seventh-day Adventists: Adam and Eve, the patriarchs, prophets and kings, Jesus and the apostles, and key dates of the Catholic Church, the Protestant Reformation and the Seventh-day Adventist Church. Available in English and Portuguese.
 
-**Live site:** https://a-nelas.github.io/history-chronological-line/
+**Live site:** https://a-nelas.github.io/timeline/
 
 ## Features
 
