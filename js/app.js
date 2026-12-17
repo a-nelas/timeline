@@ -56,7 +56,11 @@
   }
 
   var tl = new Timeline($("timeline"), data, {
-    onSelect: function (ev) { select(ev ? ev.id : null); },
+    // Clicking an event centres it on the bar and opens its details.
+    onSelect: function (ev) {
+      select(ev ? ev.id : null);
+      if (ev) tl.animateTo(ev.end !== undefined ? (ev.x0 + ev.x1) / 2 : ev.x0, tl.ppy, 650);
+    },
     onKeyDate: pulseDot,
     onViewChange: function (center, ppy) {
       // Moving through time spins the black hole's disk.

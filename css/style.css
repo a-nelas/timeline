@@ -217,9 +217,10 @@ button { font: inherit; color: inherit; }
 
 
 /* Detail -------------------------------------------------------------------- */
+/* Event details open at the top left, above the bar. */
 .detail {
-  position: fixed; z-index: 6; left: 22px; bottom: 82px;
-  width: 370px; max-height: calc(100% - 300px); overflow: auto;
+  position: fixed; z-index: 6; left: 22px; top: 22px;
+  width: 370px; max-height: calc(50% - 50px); overflow: auto;
   padding: 18px 22px 16px;
   border-radius: 20px;
 }
@@ -263,9 +264,9 @@ button { font: inherit; color: inherit; }
   .now { top: 12px; }
   .now-num { font-size: 36px; }
   .detail {
-    left: 0; right: 0; bottom: 0; width: auto; max-height: 58%;
-    border-radius: 22px 22px 0 0;
-    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    left: 0; right: 0; top: 0; width: auto; max-height: calc(50% - 40px);
+    border-radius: 0 0 22px 22px;
+    padding-top: calc(16px + env(safe-area-inset-top));
   }
 }
 
