@@ -1,8 +1,13 @@
 /*
  * Black hole background: a full-screen WebGL shader that traces light rays through the
- * curved space around a Schwarzschild black hole. A thin accretion disk lies in the plane
- * of the timeline; its far side is lensed over and under the shadow, and the star field
- * behind is bent around it. Units: Schwarzschild radius = 1.
+ * curved space around a Schwarzschild black hole (units: Schwarzschild radius = 1).
+ *
+ * - A thin accretion disk lies in the plane of the timeline. Its far side is lensed over
+ *   and under the shadow; the photon ring forms where light circles the hole.
+ * - The disk rotates differentially (inner parts faster), with Doppler beaming, gravitational
+ *   redshift and a temperature-based colour.
+ * - A faint glowing haze around the disk is integrated along each bent ray (a lensed bloom).
+ * - Stars behind are bent around the hole. Dragging the timeline spins the disk up.
  */
 (function () {
   "use strict";
@@ -12,57 +17,67 @@
   var FS = [
     "precision highp float;",
     "uniform vec2 uRes;uniform float uScale;uniform float uTime;uniform float uYaw;uniform float uElev;uniform float uReady;",
-    "float hash13(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}",
-    "float hash12(vec2 p){vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}",
-    "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);",
-    "  float a=hash12(i),b=hash12(i+vec2(1.,0.)),c=hash12(i+vec2(0.,1.)),d=hash12(i+vec2(1.,1.));",
-    "  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}",
-    "float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return v;}",
+    "const float RIN=2.4;const float ROUT=16.0;",
 
-    // Stars and faint dust, looked up by the final direction of the bent ray
+    "float hash13(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}",
+    "float noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);",
+    "  float n000=hash13(i),n100=hash13(i+vec3(1,0,0)),n010=hash13(i+vec3(0,1,0)),n110=hash13(i+vec3(1,1,0));",
+    "  float n001=hash13(i+vec3(0,0,1)),n101=hash13(i+vec3(1,0,1)),n011=hash13(i+vec3(0,1,1)),n111=hash13(i+vec3(1,1,1));",
+    "  return mix(mix(mix(n000,n100,f.x),mix(n010,n110,f.x),f.y),mix(mix(n001,n101,f.x),mix(n011,n111,f.x),f.y),f.z);}",
+    "float fbm3(vec3 p){float v=0.0,a=0.5;for(int i=0;i<5;i++){v+=a*noise3(p);p=p*2.07+vec3(3.1,1.7,5.3);a*=0.5;}return v;}",
+
+    // Radial brightness of a thin disk: zero at the inner edge, peaking just outside it.
+    "float profile(float r){float x=RIN/r;return clamp(14.0*pow(x,2.3)*(1.0-sqrt(x)),0.0,1.2)*smoothstep(ROUT,ROUT-7.0,r);}",
+
+    // Approximate blackbody colour for a relative temperature t (about 0.2 .. 2)
+    "vec3 blackbody(float t){",
+    "  vec3 c=vec3(1.0,0.32,0.06);",
+    "  c=mix(c,vec3(1.0,0.66,0.34),smoothstep(0.35,0.8,t));",
+    "  c=mix(c,vec3(1.0,0.93,0.84),smoothstep(0.8,1.25,t));",
+    "  c=mix(c,vec3(0.82,0.9,1.0),smoothstep(1.3,2.0,t));",
+    "  return c;}",
+
     "vec3 sky(vec3 d){",
     "  vec3 col=vec3(0.0);",
-    "  for(int L=0;L<2;L++){",
-    "    float sc=L==0?150.0:360.0;float th=L==0?0.975:0.985;",
+    "  for(int L=0;L<3;L++){",
+    "    float sc=L==0?90.0:L==1?190.0:420.0;float th=L==0?0.992:L==1?0.982:0.975;",
     "    vec3 p=d*sc;vec3 id=floor(p);vec3 f=fract(p);",
     "    float h=hash13(id);",
     "    if(h>th){",
     "      vec3 c=vec3(hash13(id+1.7),hash13(id+3.1),hash13(id+5.3))*0.6+0.2;",
     "      float b=(h-th)/(1.0-th);",
-    "      vec3 tint=mix(vec3(0.72,0.82,1.0),vec3(1.0,0.86,0.7),hash13(id+9.0));",
-    "      col+=tint*smoothstep(0.16,0.0,length(f-c))*(0.35+1.6*b);",
+    "      vec3 tint=mix(vec3(0.7,0.8,1.0),vec3(1.0,0.84,0.66),hash13(id+9.0));",
+    "      float s=L==0?0.22:0.15;",
+    "      col+=tint*smoothstep(s,0.0,length(f-c))*(0.25+(L==0?2.2:1.2)*b);",
     "    }",
     "  }",
-    "  float n=fbm(vec2(atan(d.z,d.x)*2.5,d.y*5.0));",
-    "  float band=exp(-pow((d.y+0.25*d.x)*3.2,2.0));",
-    "  col+=vec3(0.06,0.055,0.11)*pow(n,2.5)*(0.4+1.4*band);",
+    "  float n=fbm3(d*2.2);",
+    "  float band=exp(-pow((d.y+0.32*d.x-0.1*d.z)*2.6,2.0));",
+    "  col+=vec3(0.05,0.045,0.09)*pow(n,2.2)*(0.3+1.6*band);",
+    "  col+=vec3(0.09,0.05,0.03)*pow(fbm3(d*4.0+7.0),4.0)*band;",
     "  return col;",
     "}",
 
-    // Accretion disk emission at point p (on the y=0 plane), seen along ray direction rd
     "vec3 disk(vec3 p,vec3 rd,out float alpha){",
     "  float r=length(p.xz);",
-    "  float rin=2.6,rout=15.0;",
     "  alpha=0.0;",
-    "  if(r<rin||r>rout)return vec3(0.0);",
-    "  float omega=1.6*pow(r,-1.5);",
-    "  float a=-uTime*omega;float ca=cos(a),sa=sin(a);",
-    "  vec2 q=vec2(ca*p.x-sa*p.z,sa*p.x+ca*p.z);",
-    "  float swirl=fbm(q*0.9);",
-    "  float rings=0.78+0.22*sin(r*2.6+swirl*6.0);",
-    "  float dens=rings*(0.6+0.6*fbm(q*1.8+swirl*1.5));",
-    "  float I=pow(rin/r,1.7)*smoothstep(rin,rin+0.6,r)*smoothstep(rout,rout-7.0,r);",
-    "  I*=sqrt(max(1.0-1.0/r,0.0));",
+    "  if(r<RIN||r>ROUT)return vec3(0.0);",
+    "  float phi=atan(p.z,p.x);",
+    "  float ang=phi-uTime*2.4*pow(r,-1.5);",
+    "  vec2 cs=vec2(cos(ang),sin(ang));",
+    "  float big=fbm3(vec3(cs*1.6,r*1.1));",
+    "  float fil=fbm3(vec3(cs*3.2,r*6.5)+big*1.5);",
+    "  float dens=0.25+1.1*big*big+0.55*fil*fil;",
+    "  dens*=0.75+0.25*sin(r*1.7+big*5.0);",
+    "  float I=profile(r)*dens;",
     "  vec3 vdir=normalize(vec3(-p.z,0.0,p.x));",
-    "  float beta=0.55*sqrt(0.5/r);",
+    "  float beta=sqrt(0.5/(r-1.0))*0.78;",
     "  float D=1.0/(1.0-beta*dot(vdir,-rd));",
-    "  I*=pow(D,2.6);",
-    "  vec3 hot=vec3(1.0,0.93,0.82),warm=vec3(1.0,0.55,0.18),cool=vec3(0.7,0.22,0.06);",
-    "  float t=clamp(pow(rin/r,1.1),0.0,1.0);",
-    "  vec3 c=mix(mix(cool,warm,smoothstep(0.15,0.45,t)),hot,smoothstep(0.45,0.95,t));",
-    "  c*=mix(vec3(1.18,0.9,0.75),vec3(0.85,0.95,1.15),clamp((D-0.85)*2.0,0.0,1.0));",
-    "  alpha=clamp(I*dens*2.6,0.0,0.97);",
-    "  return c*I*dens*5.0;",
+    "  float g=D*sqrt(max(1.0-1.0/r,0.0));",
+    "  float temp=pow(profile(r)+0.05,0.25)*1.05*g;",
+    "  vec3 c=blackbody(temp)*I*pow(g,3.0)*4.2;",
+    "  alpha=clamp(I*2.4,0.0,0.97);",
+    "  return c;",
     "}",
 
     "void main(){",
@@ -73,13 +88,17 @@
     "  vec3 dir=normalize(fw+(uv.x*rt+uv.y*up)*0.6);",
     "  vec3 pos=ro;",
     "  vec3 hv=cross(pos,dir);float h2=dot(hv,hv);",
-    "  vec3 col=vec3(0.0);float alpha=0.0;bool hole=false;",
-    "  for(int i=0;i<170;i++){",
+    "  vec3 col=vec3(0.0);float alpha=0.0;bool hole=false;vec3 haze=vec3(0.0);",
+    "  for(int i=0;i<190;i++){",
     "    float r=length(pos);",
-    "    float dt=clamp(0.11*(r-0.8),0.025,1.3);",
+    "    float dt=clamp(0.1*(r-0.85),0.02,1.2);",
     "    vec3 acc=-1.5*h2*pos/pow(r,5.0);",
     "    vec3 np=pos+dir*dt;",
     "    dir+=acc*dt;",
+    // Glowing haze around the disk, integrated along the bent ray
+    "    float rc=length(pos.xz);",
+    "    float hz=profile(max(rc,RIN+0.01))*exp(-abs(pos.y)*1.8)*(1.0-alpha);",
+    "    haze+=vec3(1.0,0.55,0.22)*hz*dt*0.045;",
     "    if(pos.y*np.y<0.0){",
     "      vec3 p=mix(pos,np,pos.y/(pos.y-np.y));",
     "      float a;vec3 c=disk(p,normalize(dir),a);",
@@ -91,10 +110,14 @@
     "    if(alpha>0.985)break;",
     "  }",
     "  if(!hole)col+=sky(normalize(dir))*(1.0-alpha);",
-    "  col=1.0-exp(-col*0.95);",
+    "  col+=haze;",
+    // Filmic tone mapping (ACES fit), then a touch of grain against banding
+    "  col*=0.68;",
+    "  col=clamp((col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14),0.0,1.0);",
     "  col*=uReady;",
     "  vec2 v=gl_FragCoord.xy/uRes-0.5;",
-    "  col*=1.0-0.5*pow(length(v)*1.3,2.6);",
+    "  col*=1.0-0.55*pow(length(v)*1.3,2.6);",
+    "  col+=(hash13(vec3(gl_FragCoord.xy,uTime))-0.5)/255.0;",
     "  gl_FragColor=vec4(col,1.0);",
     "}"
   ].join("\n");
@@ -102,6 +125,7 @@
   function Space(canvas) {
     this.canvas = canvas;
     this.time = 0;
+    this.spinVel = 0;           // extra disk rotation from dragging, decays over time
     this.yaw = 0.6;
     this.elev = 0.13;           // camera ~7° above the disk: the near edge-on view
     this.ready = 0;
@@ -159,10 +183,10 @@
     this.dirty = true;
   };
 
-  // Moving through time spins the disk and swings the view around the hole.
+  // Dragging the timeline by px pixels spins the disk up and swings the view around the hole.
   S.spin = function (px) {
-    this.time += px * 0.006;
-    this.yaw += px * 0.0007;
+    this.spinVel = Math.max(-0.08, Math.min(0.08, this.spinVel + px * 0.00045));
+    this.yaw += px * 0.00045;
     this.dirty = true;
   };
 
@@ -182,10 +206,19 @@
   S.loop = function (now) {
     var dt = Math.min(64, now - this.last);
     this.last = now;
-    var fade = this.reduce ? 1 : Math.min(1, (now - this.start) / 1800);
+    var fade = this.reduce ? 1 : Math.min(1, (now - this.start) / 2200);
     var ready = 1 - Math.pow(1 - fade, 3);
     if (ready !== this.ready) { this.ready = ready; this.dirty = true; }
-    if (!this.reduce) { this.time += dt * 0.00035; this.dirty = true; }
+    if (!this.reduce) {
+      this.time += dt * 0.00055;          // steady rotation
+      this.yaw += dt * 0.0000045;         // a very slow drift of the view
+      this.dirty = true;
+    }
+    if (Math.abs(this.spinVel) > 1e-5) {
+      this.time += this.spinVel * dt / 16;
+      this.spinVel *= Math.pow(0.955, dt / 16);
+      this.dirty = true;
+    }
     if (this.dirty) {
       this.draw();
       if (!this.reduce) this.adapt(dt);

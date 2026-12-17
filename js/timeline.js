@@ -11,7 +11,7 @@
   var MAX_PPY = 600;
   var ROW_H = 20, EMPTY_H = 22, AXIS_UP = 30, AXIS_DOWN = 34;
   var TICK_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
-  var SANS = '"Alegreya Sans", "Segoe UI", system-ui, sans-serif';
+  var SANS = '"Instrument Sans", "Segoe UI", system-ui, sans-serif';
   var C = {
     text: "#F2F5FA", muted: "rgba(214,224,238,0.72)", faint: "rgba(214,224,238,0.42)",
     sun: "#FFD69A", axisGlow: "rgba(140,196,255,0.9)", grid: "rgba(200,220,255,0.06)",
@@ -329,7 +329,7 @@
           else if (mid + gap + 8 + tw <= vx1 - 8) tx = mid + gap + 8;
           else tx = -1;
         }
-        if (tx >= 0) ctx.fillText(name, tx, ay - 9);
+        if (tx >= 0) haloText(ctx, name, tx, ay - 9);
       }
     });
     ctx.restore();
@@ -361,13 +361,17 @@
     ctx.font = "500 13px " + SANS;
     ctx.fillStyle = C.text;
     ctx.textBaseline = "alphabetic";
+    var lastRight = -Infinity;
     ticks.major.forEach(function (t) {
       var x = Math.round(t.x) + 0.5;
       ctx.moveTo(x, ay); ctx.lineTo(x, ay + 8);
       if (t.x < 0 || t.x > W) return;
       var label = I18N.formatYear(t.astro);
       var lw = self.measure(label, ctx.font);
-      ctx.fillText(label, clamp(t.x - lw / 2, 4, W - lw - 4), ay + 23);
+      var lx = clamp(t.x - lw / 2, 4, W - lw - 4);
+      if (lx < lastRight + 10) return;  // no room on narrow screens: skip this label
+      lastRight = lx + lw;
+      haloText(ctx, label, lx, ay + 23);
     });
     ctx.stroke();
     if (this.ppy >= 420) {
@@ -439,7 +443,7 @@
     var drawList = [];
     items.forEach(function (it) {
       var ev = it.ev;
-      var titleFont = (ev.imp === 1 ? "700 14px " : ev.imp === 2 ? "500 13.5px " : "400 13px ") + SANS;
+      var titleFont = (ev.imp === 1 ? "600 14px " : ev.imp === 2 ? "500 13px " : "400 12.5px ") + SANS;
       var dateFont = "400 12px " + SANS;
       var title = ev.title[lang];
       var date = showDates ? ev.shortDate : "";
@@ -547,11 +551,11 @@
       ctx.textBaseline = "middle";
       ctx.font = d.titleFont;
       ctx.fillStyle = d.it.ev.id === self.selected ? C.sun : C.text;
-      ctx.fillText(d.title, d.labelX, y + 1);
+      haloText(ctx, d.title, d.labelX, y + 1);
       if (d.date) {
         ctx.font = d.dateFont;
         ctx.fillStyle = C.muted;
-        ctx.fillText(d.date, d.labelX + d.tw + 7, y + 1);
+        haloText(ctx, d.date, d.labelX + d.tw + 7, y + 1);
       }
       ctx.restore();
       var lx1 = d.labelX + d.tw + (d.date ? self.measure(d.date, d.dateFont) + 7 : 0);
@@ -570,9 +574,21 @@
     ctx.font = nameFont;
     ctx.fillStyle = lane.empty ? C.faint : C.muted;
     ctx.textBaseline = "middle";
-    ctx.fillText(laneName, 31, ny + 1);
+    haloText(ctx, laneName, 31, ny + 1);
     ctx.restore();
   };
+
+  // Text with a soft dark halo, so labels stay readable over the bright disk.
+  function haloText(ctx, text, x, y) {
+    ctx.save();
+    ctx.shadowBlur = 0;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(0,0,0,0.55)";
+    ctx.strokeText(text, x, y);
+    ctx.restore();
+    ctx.fillText(text, x, y);
+  }
 
   function roundRect(ctx, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);

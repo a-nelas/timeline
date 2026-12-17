@@ -8,8 +8,8 @@
   --sunlight: #ffd69a;
   --glass-fill: rgba(14, 22, 40, 0.34);
   --glass-edge: rgba(255, 255, 255, 0.16);
-  --display: "Cinzel", "Trajan Pro", Georgia, serif;
-  --text: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --text: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -91,20 +91,17 @@ button { font: inherit; color: inherit; }
 /* Intro ------------------------------------------------------------------- */
 .intro {
   position: fixed; z-index: 5; top: 22px; left: 22px;
-  max-width: 390px;
-  padding: 18px 22px 18px;
-  border-radius: 22px;
+  padding: 7px 22px 8px;
+  border-radius: 999px;
 }
 .intro h1 {
-  margin: 0 0 6px;
+  margin: 0;
   font-family: var(--display);
-  font-weight: 600;
+  font-weight: 400;
   font-size: 30px;
-  line-height: 1.05;
-  letter-spacing: 0.08em;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
 }
-.intro p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--dust); }
-.intro-short { display: none; }
 
 /* Controls ------------------------------------------------------------------ */
 .controls {
@@ -189,7 +186,7 @@ button { font: inherit; color: inherit; }
 .detail-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; }
 .detail-cat { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dust); }
 .detail-cat .dot { width: 9px; height: 9px; border-radius: 50%; }
-.detail h2 { margin: 6px 36px 2px 0; font-size: 24px; line-height: 1.15; font-weight: 700; }
+.detail h2 { margin: 6px 36px 4px 0; font-family: var(--display); font-size: 30px; line-height: 1.08; font-weight: 400; }
 .detail-date { margin: 0 0 10px; font-size: 15px; color: var(--sunlight); font-weight: 500; }
 .detail-desc { margin: 0 0 10px; font-size: 16.5px; line-height: 1.5; }
 .detail-ref { margin: 0 0 12px; font-size: 14px; color: var(--dust); }
@@ -214,7 +211,7 @@ button { font: inherit; color: inherit; }
 .list-era h2 {
   position: sticky; top: -96px; z-index: 1;
   margin: 0; padding: 10px 0 8px;
-  font-family: var(--display); font-weight: 600; font-size: 21px; letter-spacing: 0.05em;
+  font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: 0;
   border-bottom: 1px solid var(--glass-edge);
 }
 .list-era h2 small { font-family: var(--text); font-size: 14px; letter-spacing: 0; color: var(--dust); font-weight: 400; margin-left: 10px; }
@@ -226,7 +223,7 @@ button { font: inherit; color: inherit; }
 }
 .list-item:hover { background: rgba(255, 255, 255, 0.06); }
 .list-date { font-size: 14.5px; color: var(--dust); font-variant-numeric: tabular-nums; padding-top: 2px; }
-.list-title { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+.list-title { font-weight: 600; font-size: 17px; display: flex; align-items: center; gap: 9px; }
 .list-title .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .list-desc { display: block; font-size: 15.5px; color: var(--dust); margin-top: 3px; line-height: 1.45; }
 .list-empty { text-align: center; color: var(--dust); padding: 60px 0; }
@@ -243,7 +240,7 @@ body.list-mode .controls, body.list-mode .intro { z-index: 11; }
   line-height: 1.55; font-size: 16.5px;
 }
 .about::backdrop { background: rgba(0, 2, 8, 0.5); }
-.about h2 { font-family: var(--display); font-weight: 600; letter-spacing: 0.05em; }
+.about h2 { font-family: var(--display); font-weight: 400; font-size: 30px; letter-spacing: 0; }
 .about h3 { font-size: 17px; margin: 18px 0 4px; }
 .about ul { padding-left: 20px; }
 .about li { margin-bottom: 6px; }
@@ -253,11 +250,8 @@ body.list-mode .controls, body.list-mode .intro { z-index: 11; }
 
 /* Small screens ---------------------------------------------------------------- */
 @media (max-width: 760px) {
-  .intro { top: 12px; left: 12px; right: 12px; max-width: none; padding: 12px 16px; border-radius: 18px; }
-  .intro h1 { font-size: 22px; margin-bottom: 3px; }
-  .intro p { font-size: 14.5px; }
-  .intro-long { display: none; }
-  .intro-short { display: block; }
+  .intro { top: 12px; left: 50%; transform: translateX(-50%); padding: 5px 20px 6px; }
+  .intro h1 { font-size: 25px; }
   .controls { top: auto; bottom: 66px; left: 12px; right: 12px; }
   .search { flex: 1; }
   .search input, .search input:focus, .search input:not(:placeholder-shown) { width: 100%; }

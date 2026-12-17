@@ -62,4 +62,4 @@ then visit http://localhost:8000.
 
 ## Credits
 
-Fonts: Cinzel and Alegreya Sans from Google Fonts. The black hole is generated in the browser; no images are used.
+Fonts: Instrument Serif and Instrument Sans from Google Fonts. The black hole is generated in the browser; no images are used.
