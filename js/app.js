@@ -242,11 +242,6 @@
   }
 
   $("detail-close").addEventListener("click", function () { select(null); });
-  $("detail-show").addEventListener("click", function () {
-    var ev = eventById[state.selected];
-    if (!ev) return;
-    tl.focusEvent(ev);
-  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && state.selected && !$("about").open && document.activeElement !== searchInput) select(null);
   });
