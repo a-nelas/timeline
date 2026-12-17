@@ -55,11 +55,11 @@
   // Keep the lanes clear of the glass panels at the top and bottom.
   function updatePads() {
     var H = window.innerHeight;
-    var intro = $("intro").getBoundingClientRect();
     var chips = $("chips").getBoundingClientRect();
     var controls = $("controls").getBoundingClientRect();
+    var topEdge = controls.top < H / 2 ? controls.bottom : 8;
     var bottomEdge = Math.min(chips.top, controls.top > H / 2 ? controls.top : H);
-    tl.setPads(Math.round(intro.bottom + 12), Math.round(H - bottomEdge + 12));
+    tl.setPads(Math.round(topEdge + 12), Math.round(H - bottomEdge + 12));
   }
   window.addEventListener("resize", updatePads);
 

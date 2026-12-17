@@ -8,8 +8,6 @@
   --sunlight: #ffd69a;
   --glass-fill: rgba(14, 22, 40, 0.34);
   --glass-edge: rgba(255, 255, 255, 0.16);
-  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --title: "Michroma", "Eurostile", "Segoe UI", sans-serif;
   --text: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -90,31 +88,24 @@ button { font: inherit; color: inherit; }
 .tl-tooltip span { color: var(--dust); font-size: 13px; }
 
 /* Intro ------------------------------------------------------------------- */
+/* The page title is for screen readers and the browser tab only. */
 .intro {
-  position: fixed; z-index: 5; top: 22px; left: 22px;
-  padding: 13px 24px 12px;
-  border-radius: 999px;
+  position: fixed; top: 0; left: 0;
+  width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
 }
-.intro h1 {
-  margin: 0;
-  font-family: var(--title);
-  font-weight: 400;
-  font-size: 17px;
-  line-height: 1;
-  letter-spacing: 0.22em;
-  margin-right: -0.22em;
-}
+.intro h1 { margin: 0; font-size: 1px; }
 
 /* Controls ------------------------------------------------------------------ */
 .controls {
   position: fixed; z-index: 5; top: 22px; right: 22px;
   display: flex; align-items: center; gap: 4px;
-  padding: 5px;
-  border-radius: 999px;
+  padding: 0;
+  text-shadow: 0 1px 6px rgba(0, 2, 10, 0.9);
 }
 .search { position: relative; display: flex; align-items: center; }
 .search svg {
-  position: absolute; left: 11px; width: 16px; height: 16px;
+  position: absolute; z-index: 1; left: 11px; width: 16px; height: 16px;
   fill: none; stroke: var(--dust); stroke-width: 1.8; stroke-linecap: round;
   pointer-events: none;
 }
@@ -122,14 +113,15 @@ button { font: inherit; color: inherit; }
   width: 190px;
   padding: 8px 12px 8px 34px;
   border: 0; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(10, 14, 28, 0.45);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   color: var(--starlight);
   font: inherit; font-size: 15px;
   transition: width 0.25s ease;
 }
 .search input::placeholder { color: rgba(214, 224, 238, 0.6); }
 .search input::-webkit-search-cancel-button { display: none; }
-.search input:focus { outline: none; background: rgba(255, 255, 255, 0.12); width: 250px; }
+.search input:focus { outline: none; background: rgba(20, 26, 46, 0.6); width: 250px; }
 .search input:not(:placeholder-shown) { padding-right: 92px; width: 250px; }
 .search-count { position: absolute; right: 12px; font-size: 13px; color: var(--dust); pointer-events: none; }
 
@@ -157,8 +149,8 @@ button { font: inherit; color: inherit; }
   transform: translateX(-50%);
   display: flex; gap: 2px;
   max-width: calc(100% - 44px);
-  padding: 5px;
-  border-radius: 999px;
+  padding: 0;
+  text-shadow: 0 1px 6px rgba(0, 2, 10, 0.95), 0 0 2px rgba(0, 2, 10, 0.8);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -188,7 +180,7 @@ button { font: inherit; color: inherit; }
 .detail-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; }
 .detail-cat { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dust); }
 .detail-cat .dot { width: 9px; height: 9px; border-radius: 50%; }
-.detail h2 { margin: 6px 36px 4px 0; font-family: var(--display); font-size: 30px; line-height: 1.08; font-weight: 400; }
+.detail h2 { margin: 6px 36px 4px 0; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
 .detail-date { margin: 0 0 10px; font-size: 15px; color: var(--sunlight); font-weight: 500; }
 .detail-desc { margin: 0 0 10px; font-size: 16.5px; line-height: 1.5; }
 .detail-ref { margin: 0 0 12px; font-size: 14px; color: var(--dust); }
@@ -208,7 +200,7 @@ button { font: inherit; color: inherit; }
   line-height: 1.55; font-size: 16.5px;
 }
 .about::backdrop { background: rgba(0, 2, 8, 0.5); }
-.about h2 { font-family: var(--display); font-weight: 400; font-size: 30px; letter-spacing: 0; }
+.about h2 { font-weight: 600; font-size: 26px; letter-spacing: -0.01em; }
 .about h3 { font-size: 17px; margin: 18px 0 4px; }
 .about ul { padding-left: 20px; }
 .about li { margin-bottom: 6px; }
@@ -218,8 +210,6 @@ button { font: inherit; color: inherit; }
 
 /* Small screens ---------------------------------------------------------------- */
 @media (max-width: 760px) {
-  .intro { top: 12px; left: 50%; transform: translateX(-50%); padding: 11px 20px 10px; }
-  .intro h1 { font-size: 15px; }
   .controls { top: auto; bottom: 66px; left: 12px; right: 12px; }
   .search { flex: 1; }
   .search input, .search input:focus, .search input:not(:placeholder-shown) { width: 100%; }
