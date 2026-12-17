@@ -1,6 +1,8 @@
 /*
- * Canvas timeline drawn across the black hole. One horizontal axis through the middle of the screen:
- * Bible history lanes above it, church history lanes below it.
+ * Canvas timeline drawn across the black hole. One horizontal bar through the middle of the screen.
+ * Events sit right next to the bar: the most important takes the row just above it, the next
+ * one that overlaps it in time goes just below, the next above that, and so on. Rows stack
+ * outwards only where events are contemporaries.
  * Positions are astronomical years (1 BC = 0) with a fractional part for months/days.
  */
 (function () {
@@ -9,7 +11,8 @@
   var MIN_YEAR = -4003 - 80;
   var MAX_YEAR = 2027 + 60;
   var MAX_PPY = 600;
-  var ROW_H = 20, EMPTY_H = 22, AXIS_UP = 30, AXIS_DOWN = 34;
+  var ROW_H = 22;
+  var FIRST_UP = 17, FIRST_DOWN = 40;   // distance from the bar to the nearest row above / below
   var TICK_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
   var SANS = '"Instrument Sans", "Segoe UI", system-ui, sans-serif';
   var C = {
@@ -216,65 +219,14 @@
 
   P.axisY = function () { return Math.round(this.height / 2); };
 
-  // Lanes in one half of the screen; lanes with nothing in view shrink to a strip.
-  P.layoutHalf = function (cats, top, bottom, busy) {
-    var total = Math.max(0, bottom - top);
-    var nBusy = cats.filter(function (c) { return busy[c.id]; }).length;
-    var busyH = nBusy ? (total - (cats.length - nBusy) * EMPTY_H) / nBusy : 0;
-    var useBusy = true;
-    if (!nBusy || busyH < EMPTY_H) { busyH = cats.length ? total / cats.length : 0; useBusy = false; }
-    var y = top;
-    return cats.map(function (c) {
-      var h = !useBusy || busy[c.id] ? busyH : EMPTY_H;
-      var l = { cat: c, top: y, h: h, empty: useBusy && !busy[c.id] };
-      y += h;
-      return l;
-    });
-  };
-
-  P.lanes = function () {
-    var self = this;
-    var a0 = this.yearAt(0), a1 = this.yearAt(this.width);
-    var busy = {};
-    this.data.events.forEach(function (ev) {
-      var e1 = ev.end !== undefined ? ev.x1 : ev.x0;
-      if (e1 >= a0 && ev.x0 <= a1) busy[ev.cat] = true;
-    });
-    var cats = this.data.categories.filter(function (c) { return !self.hidden[c.id]; });
-    var up = cats.filter(function (c) { return c.side === "up"; });
-    var down = cats.filter(function (c) { return c.side !== "up"; });
-    var ay = this.axisY();
-    return this.layoutHalf(up, this.padTop, ay - AXIS_UP, busy)
-      .concat(this.layoutHalf(down, ay + AXIS_DOWN, this.height - this.padBottom, busy));
-  };
-
   P.draw = function () {
     var ctx = this.ctx, W = this.width, H = this.height;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     this.hits = [];
     var ay = this.axisY();
-    var ticks = this.ticks();
-    var lanes = this.lanes();
-
-    // Faint vertical grid through the lanes (not across the axis labels)
-    ctx.strokeStyle = C.grid;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    var gTop = this.padTop, gBot = H - this.padBottom;
-    ticks.major.forEach(function (t) {
-      var x = Math.round(t.x) + 0.5;
-      ctx.moveTo(x, gTop); ctx.lineTo(x, ay - AXIS_UP + 6);
-      ctx.moveTo(x, ay + AXIS_DOWN - 6); ctx.lineTo(x, gBot);
-    });
-    ctx.stroke();
-
-    var byCat = {};
-    this.data.events.forEach(function (ev) { (byCat[ev.cat] = byCat[ev.cat] || []).push(ev); });
-    var self = this;
-    lanes.forEach(function (l) { self.drawLane(l, byCat[l.cat.id] || [], ay); });
-
-    this.drawAxis(ticks, ay);
+    this.drawAxis(this.ticks(), ay);
+    this.drawEvents(ay);
     this.canvas.setAttribute("aria-label", this.cb.ariaLabel ? this.cb.ariaLabel() : "Timeline");
   };
 
@@ -340,72 +292,61 @@
     });
     ctx.restore();
 
-    // Ticks and year labels below the line
-    ctx.strokeStyle = "rgba(225,236,252,0.55)";
-    ctx.lineWidth = 1;
+    // The centre of the view: a small gold mark on the bar under the year number.
+    ctx.save();
+    ctx.shadowColor = "rgba(255,214,154,0.9)"; ctx.shadowBlur = 10;
+    ctx.fillStyle = C.sun;
     ctx.beginPath();
-    ticks.minor.forEach(function (x) { x = Math.round(x) + 0.5; ctx.moveTo(x, ay); ctx.lineTo(x, ay + 4); });
-    ticks.months.forEach(function (t) { var x = Math.round(t.x) + 0.5; ctx.moveTo(x, ay); ctx.lineTo(x, ay + (t.m === 0 ? 7 : 3)); });
-    ctx.stroke();
+    ctx.arc(W / 2, ay, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
+    // Year labels just below the line
     ctx.save();
     ctx.shadowColor = C.shadow; ctx.shadowBlur = 5;
-    ctx.strokeStyle = C.text;
-    ctx.beginPath();
-    ctx.font = "500 13px " + SANS;
-    ctx.fillStyle = C.text;
+    ctx.font = "500 12.5px " + SANS;
+    ctx.fillStyle = C.muted;
     ctx.textBaseline = "alphabetic";
     var lastRight = -Infinity;
     ticks.major.forEach(function (t) {
-      var x = Math.round(t.x) + 0.5;
-      ctx.moveTo(x, ay); ctx.lineTo(x, ay + 8);
       if (t.x < 0 || t.x > W) return;
       var label = I18N.formatYear(t.astro);
       var lw = self.measure(label, ctx.font);
       var lx = clamp(t.x - lw / 2, 4, W - lw - 4);
       if (lx < lastRight + 10) return;  // no room on narrow screens: skip this label
       lastRight = lx + lw;
-      haloText(ctx, label, lx, ay + 23);
+      haloText(ctx, label, lx, ay + 20);
     });
-    ctx.stroke();
     if (this.ppy >= 420) {
       ctx.font = "400 11.5px " + SANS;
       ctx.fillStyle = C.muted;
       var names = I18N.t("monthsShort");
-      ticks.months.forEach(function (t) { if (t.m) ctx.fillText(names[t.m], t.x + 3, ay + 15); });
+      ticks.months.forEach(function (t) { if (t.m) haloText(ctx, names[t.m], t.x - self.measure(names[t.m], ctx.font) / 2, ay + 20); });
     }
     ctx.restore();
   };
 
-  P.drawLane = function (lane, events, ay) {
-    var ctx = this.ctx, W = this.width, self = this;
+  P.drawEvents = function (ay) {
+    var ctx = this.ctx, W = this.width, H = this.height, self = this;
     var lang = I18N.lang;
-    var color = lane.cat.color;
-    var up = lane.cat.side === "up";
-    var usable = lane.h - 4;
-    var rowsN = Math.max(1, Math.floor(usable / ROW_H));
-    var rowH = Math.min(ROW_H + 6, usable / rowsN);
-    // Rows fill from the axis outwards so events sit close to the line.
-    var rowY = function (r) {
-      if (r < 0) return up ? lane.top + 4 : lane.top + lane.h - 4;
-      var i = up ? rowsN - 1 - r : r;
-      return lane.top + 2 + i * rowH + rowH / 2;
-    };
-    var rows = [];
-    for (var r = 0; r < rowsN; r++) rows.push([]);
+    var cats = {};
+    this.data.categories.forEach(function (c) { cats[c.id] = c; });
 
-    // Lane name, in the row nearest the axis, next to its events
-    var nameFont = "500 13px " + SANS;
-    var laneName = lane.cat.name[lang];
-    var lw = this.measure(laneName, nameFont) + 26;
-    var nameRow = 0;  // decided after the events are placed, so events win the space
+    // Rows alternate around the bar: above, below, above, below ... moving outwards.
+    var upN = Math.max(1, Math.floor((ay - FIRST_UP - this.padTop) / ROW_H) + 1);
+    var downN = Math.max(1, Math.floor((H - this.padBottom - ay - FIRST_DOWN) / ROW_H) + 1);
+    // Zoomed out: only the major events, close to the bar. Zooming in brings in the rest.
+    var minImp = this.ppy < 1.2 ? 1 : this.ppy < 5 ? 2 : 3;
+    var perSide = this.ppy < 1.2 ? 3 : this.ppy < 5 ? 5 : Infinity;
+    var order = [];
+    for (var k = 0; k < Math.max(upN, downN); k++) {
+      if (k < upN) order.push({ k: k, y: ay - FIRST_UP - k * ROW_H, occ: [] });
+      if (k < downN) order.push({ k: k, y: ay + FIRST_DOWN + k * ROW_H, occ: [] });
+    }
 
     var showDates = this.ppy >= 3;
     var matches = this.matches;
-    // Zoomed out: only the major events, on one row. Zooming in brings in the rest.
-    var minImp = this.ppy < 1.2 ? 1 : this.ppy < 5 ? 2 : 3;
-    var maxRows = this.ppy < 1.2 ? 1 : this.ppy < 5 ? 2 : rowsN;
-    var items = events.map(function (ev) {
+    var items = this.data.events.filter(function (ev) { return !self.hidden[ev.cat]; }).map(function (ev) {
       var x0 = self.x(ev.x0), x1 = ev.end !== undefined ? self.x(ev.x1) : x0;
       var forced = ev.id === self.selected || (matches && matches.has(ev.id));
       return { ev: ev, x0: x0, x1: x1, match: !matches || matches.has(ev.id), forced: forced };
@@ -413,98 +354,83 @@
       return it.x1 > -400 && it.x0 < W + 20 && (it.ev.imp <= minImp || it.forced);
     });
 
+    // Most important first, so it gets the rows nearest the bar; the long prophetic
+    // periods go last so they don't push people and events away from the line.
     items.sort(function (a, b) {
       if (a.match !== b.match) return a.match ? -1 : 1;
       if (a.ev.id === self.selected) return -1;
       if (b.ev.id === self.selected) return 1;
+      var pa = a.ev.cat === "prophecy", pb = b.ev.cat === "prophecy";
+      if (pa !== pb) return pa ? 1 : -1;
       if (a.ev.imp !== b.ev.imp) return a.ev.imp - b.ev.imp;
-      var sa = a.ev.end !== undefined, sb = b.ev.end !== undefined;
-      if (sa !== sb) return sa ? -1 : 1;
       return a.x0 - b.x0;
     });
 
-    function free(r, a, b) {
-      var occ = rows[r];
-      for (var i = 0; i < occ.length; i++) if (a < occ[i][1] && b > occ[i][0]) return false;
+    function free(row, a, b) {
+      for (var i = 0; i < row.occ.length; i++) if (a < row.occ[i][1] && b > row.occ[i][0]) return false;
       return true;
     }
+    // Prophetic periods may use one row more on each side than the rest.
+    var limit = perSide;
     function place(a, b) {
-      var n = Math.min(rowsN, maxRows);
-      for (var r = 0; r < n; r++) if (free(r, a, b)) { rows[r].push([a, b]); return r; }
-      return -1;
+      for (var r = 0; r < order.length; r++) {
+        if (order[r].k < limit && free(order[r], a, b)) { order[r].occ.push([a, b]); return order[r]; }
+      }
+      return null;
     }
 
     var drawList = [];
     items.forEach(function (it) {
       var ev = it.ev;
+      limit = ev.cat === "prophecy" ? perSide + 1 : perSide;
       var titleFont = (ev.imp === 1 ? "600 14px " : ev.imp === 2 ? "500 13px " : "400 12.5px ") + SANS;
       var dateFont = "400 12px " + SANS;
       var title = ev.title[lang];
       var date = showDates ? ev.shortDate : "";
       var tw = self.measure(title, titleFont);
       var lwid = tw + (date ? self.measure(date, dateFont) + 7 : 0);
-      var d = { it: it, titleFont: titleFont, dateFont: dateFont, title: title, date: date, tw: tw, label: false };
-      var r;
+      var d = { it: it, color: cats[ev.cat].color, titleFont: titleFont, dateFont: dateFont, title: title, date: date, tw: tw, label: false };
+      var row;
       if (ev.end !== undefined) {
         var bx0 = it.x0, bx1 = Math.max(it.x1, it.x0 + 4);
         var vis0 = Math.max(bx0, 0), vis1 = Math.min(bx1, W);
         if (vis1 - vis0 > lwid + 18) {
-          r = place(bx0 - 2, bx1 + 2);
+          row = place(bx0 - 3, bx1 + 3);
           d.labelX = clamp(vis0 + 9, bx0 + 9, bx1 - lwid - 9);
-          d.inside = true;
         } else if (bx1 + 8 + lwid < W - 4 || bx0 - 8 - lwid < 4) {
-          r = place(bx0 - 2, bx1 + 8 + lwid + 4);
+          row = place(bx0 - 3, bx1 + 8 + lwid + 6);
           d.labelX = bx1 + 7;
         } else {
-          r = place(bx0 - 8 - lwid - 4, bx1 + 2);
+          row = place(bx0 - 8 - lwid - 6, bx1 + 3);
           d.labelX = bx0 - 7 - lwid;
         }
-        if (r >= 0) d.label = true;
-        else r = place(bx0 - 1, bx1 + 1);
-        if (r < 0 && !it.forced) return;
-        d.row = r; d.bx0 = bx0; d.bx1 = bx1;
+        if (row) d.label = true;
+        else if (it.forced) row = place(bx0 - 1, bx1 + 1);
+        if (!row) return;
+        d.bx0 = bx0; d.bx1 = bx1;
       } else {
         var x = it.x0;
-        var offLeft = x < -6;
         var leftSide = x + 10 + lwid > W - 4 && x - 10 - lwid > 4;
-        r = offLeft ? -1 : leftSide ? place(x - 10 - lwid - 4, x + 7) : place(x - 7, x + 10 + lwid + 4);
-        if (r >= 0) d.label = true;
-        else if (it.forced) r = place(x - 6, x + 6);
-        else return;  // no room for its name: leave it out rather than stack a bare dot
-        d.row = r; d.labelX = leftSide ? x - 10 - lwid : x + 10;
+        row = leftSide ? place(x - 10 - lwid - 6, x + 7) : place(x - 7, x + 10 + lwid + 6);
+        if (row) d.label = true;
+        else if (it.forced) row = place(x - 6, x + 6);
+        if (!row) return;  // no room for its name: leave it out rather than stack a bare dot
+        d.labelX = leftSide ? x - 10 - lwid : x + 10;
       }
+      d.y = row.y;
       drawList.push(d);
     });
 
-    nameRow = -1;
-    for (var nr = 0; nr < rowsN; nr++) if (free(nr, 0, lw + 6)) { nameRow = nr; break; }
-
-    // Stems from important events to the axis
-    ctx.lineWidth = 1;
-    drawList.forEach(function (d) {
-      var ev = d.it.ev;
-      if (ev.end !== undefined || d.row < 0) return;
-      if (ev.imp !== 1 && ev.id !== self.selected) return;
-      var y = rowY(d.row);
-      ctx.globalAlpha = d.it.match ? (ev.id === self.selected ? 0.8 : 0.32) : 0.08;
-      ctx.strokeStyle = ev.id === self.selected ? C.sun : color;
-      ctx.beginPath();
-      ctx.moveTo(Math.round(d.it.x0) + 0.5, y);
-      ctx.lineTo(Math.round(d.it.x0) + 0.5, ay);
-      ctx.stroke();
-    });
-    ctx.globalAlpha = 1;
-
     drawList.reverse().forEach(function (d) {
-      var it = d.it, ev = it.ev, y = rowY(d.row);
+      var it = d.it, ev = it.ev, y = d.y, color = d.color;
       var alpha = it.match ? 1 : 0.16;
       var isSel = ev.id === self.selected;
       ctx.globalAlpha = alpha;
       if (ev.end !== undefined) {
-        var bh = d.row < 0 ? 3 : Math.min(16, rowH - 3);
+        var bh = 16;
         roundRect(ctx, d.bx0, y - bh / 2, d.bx1 - d.bx0, bh, bh / 2);
         ctx.fillStyle = color;
-        ctx.globalAlpha = alpha * (d.row < 0 ? 0.6 : 0.42);
+        ctx.globalAlpha = alpha * 0.42;
         ctx.fill();
         ctx.globalAlpha = alpha * 0.95;
         ctx.strokeStyle = isSel ? C.sun : color;
@@ -515,9 +441,9 @@
         if (d.label) drawLabel(d, y);
       } else {
         var x = it.x0;
-        var rad = d.row < 0 ? 2.4 : ev.imp === 1 ? 5 : ev.imp === 2 ? 4.2 : 3.5;
+        var rad = ev.imp === 1 ? 5 : ev.imp === 2 ? 4.2 : 3.5;
         ctx.save();
-        ctx.shadowColor = color; ctx.shadowBlur = d.row < 0 ? 0 : 8;
+        ctx.shadowColor = color; ctx.shadowBlur = 8;
         ctx.beginPath();
         ctx.arc(x, y, rad, 0, Math.PI * 2);
         if (ev.approx) {
@@ -555,21 +481,6 @@
       var lx1 = d.labelX + d.tw + (d.date ? self.measure(d.date, d.dateFont) + 7 : 0);
       self.hits.push({ ev: d.it.ev, x0: d.labelX, x1: lx1, y0: y - 9, y1: y + 9 });
     }
-
-    // Lane name
-    if (nameRow < 0 && !lane.empty) return;  // events fill the left edge: skip the name
-    var ny = lane.empty ? lane.top + lane.h / 2 : rowY(nameRow);
-    ctx.save();
-    ctx.shadowColor = C.shadow; ctx.shadowBlur = 6;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(20, ny, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.font = nameFont;
-    ctx.fillStyle = lane.empty ? C.faint : C.muted;
-    ctx.textBaseline = "middle";
-    haloText(ctx, laneName, 31, ny + 1);
-    ctx.restore();
   };
 
   // Text with a soft dark halo, so labels stay readable over the bright disk.

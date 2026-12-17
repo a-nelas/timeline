@@ -2,13 +2,13 @@
 
 A zoomable timeline from Creation to today, drawn across a black hole, with the dates used by Seventh-day Adventists: Adam and Eve, the patriarchs, prophets and kings, Jesus and the apostles, and key dates of the Catholic Church, the Protestant Reformation and the Seventh-day Adventist Church. Available in English and Portuguese.
 
-Bible history sits above the line and church history below it. The black hole's glowing disk lies along the line; dragging through time spins the disk and swings the view around the hole, bending the stars behind it.
+Events sit along a coloured bar divided into eras. The black hole's glowing disk lies along the line; dragging through time spins the disk and swings the view around the hole, bending the stars behind it.
 
 **Live site:** https://a-nelas.github.io/timeline/
 
 ## Features
 
-- One lane per category, plus a lane for the prophetic periods (70 weeks, 2300 days, 1260 years …) and signs.
+- Events sit right against the bar, coloured by category; they stack above and below only where they overlap in time. The prophetic periods (70 weeks, 2300 days, 1260 years …) are drawn as bars.
 - Zoom with the mouse wheel, trackpad or pinch, from the whole 6,000 years down to individual months; drag to move.
 - Click an event for its full date, description and Bible/book reference.
 - Search (accent-insensitive) and category filters.

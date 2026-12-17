@@ -60,7 +60,7 @@
     ariaLabel: function () { return I18N.t("title"); }
   });
 
-  // Keep the lanes clear of the glass panels at the top and bottom.
+  // Keep the events clear of the controls at the top and bottom.
   function updatePads() {
     var H = window.innerHeight;
     var chips = $("chips").getBoundingClientRect();
@@ -125,7 +125,7 @@
       b.appendChild(document.createTextNode(c.name[I18N.lang]));
       b.addEventListener("click", function () {
         var visible = data.categories.filter(function (x) { return !state.hidden[x.id]; });
-        if (!state.hidden[c.id] && visible.length === 1) return; // keep at least one lane
+        if (!state.hidden[c.id] && visible.length === 1) return; // keep at least one category
         state.hidden[c.id] = !state.hidden[c.id];
         b.setAttribute("aria-pressed", !state.hidden[c.id]);
         tl.setHidden(state.hidden);
