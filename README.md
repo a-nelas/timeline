@@ -1,8 +1,8 @@
 # Timeline
 
-A zoomable timeline from Creation to today, drawn across the Earth seen from space, with the dates used by Seventh-day Adventists: Adam and Eve, the patriarchs, prophets and kings, Jesus and the apostles, and key dates of the Catholic Church, the Protestant Reformation and the Seventh-day Adventist Church. Available in English and Portuguese.
+A zoomable timeline from Creation to today, drawn across a black hole, with the dates used by Seventh-day Adventists: Adam and Eve, the patriarchs, prophets and kings, Jesus and the apostles, and key dates of the Catholic Church, the Protestant Reformation and the Seventh-day Adventist Church. Available in English and Portuguese.
 
-Bible history sits above the line and church history below it. Dragging through time turns the globe.
+Bible history sits above the line and church history below it. The black hole's glowing disk lies along the line; dragging through time spins the disk and swings the view around the hole, bending the stars behind it.
 
 **Live site:** https://a-nelas.github.io/timeline/
 
@@ -13,7 +13,7 @@ Bible history sits above the line and church history below it. Dragging through 
 - Click an event for its full date, description and Bible/book reference.
 - Search (accent-insensitive), category filters, and a List view for reading and screen readers.
 - English / Portuguese toggle.
-- A real-time WebGL Earth (day map, city lights, clouds, ocean glint, atmosphere) over a star field.
+- A real-time WebGL black hole: light rays are traced through curved space, so the accretion disk is lensed over and under the shadow and the stars bend around it. Resolution adapts to the device's speed.
 - The address bar keeps the current view, so any view can be shared as a link.
 
 ## How the dates were chosen
@@ -56,11 +56,10 @@ then visit http://localhost:8000.
 - `css/style.css`: styles and glass panels
 - `js/i18n.js`: English/Portuguese interface text, date formatting, reference translation
 - `js/data.js`: categories, eras and events
-- `js/earth.js`: the WebGL Earth background
+- `js/space.js`: the WebGL black hole background
 - `js/timeline.js`: the canvas timeline (zoom, drag with momentum, label placement)
 - `js/app.js`: search, filters, list view, detail panel, URL state
-- `img/`: Earth texture maps
 
 ## Credits
 
-Earth textures come from the [three.js](https://github.com/mrdoob/three.js) examples (MIT licence) and are derived from NASA's Blue Marble and Earth at Night imagery. Fonts: Cinzel and Alegreya Sans from Google Fonts.
+Fonts: Cinzel and Alegreya Sans from Google Fonts. The black hole is generated in the browser; no images are used.

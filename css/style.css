@@ -1,5 +1,5 @@
-/* Timeline over the Earth ------------------------------------------------
-   Palette: void #000208 · atmosphere #8CC4FF · starlight #F2F5FA · dust #A9B6C8 · sunlight #FFD69A */
+/* Timeline across a black hole -------------------------------------------
+   Palette: void #000208, ice #8CC4FF, starlight #F2F5FA, dust #A9B6C8, disk gold #FFD69A */
 :root {
   --void: #000208;
   --atmosphere: #8cc4ff;
@@ -45,11 +45,11 @@ button { font: inherit; color: inherit; }
 }
 
 /* Stage ------------------------------------------------------------------ */
-.earth { position: fixed; inset: 0; z-index: 0; display: block; }
-.earth.no-webgl {
+.space { position: fixed; inset: 0; z-index: 0; display: block; }
+.space.no-webgl {
   background:
-    radial-gradient(circle at 50% 50%, #1d4f86 0, #0c2340 30%, transparent 31%),
-    radial-gradient(circle at 50% 50%, rgba(120, 180, 255, 0.35) 0, transparent 34%),
+    radial-gradient(circle at 50% 50%, #000 0, #000 9%, rgba(255, 200, 130, 0.9) 10%, rgba(255, 120, 40, 0.25) 15%, transparent 24%),
+    radial-gradient(ellipse 48% 3% at 50% 51%, rgba(255, 190, 120, 0.85), transparent),
     var(--void);
 }
 .timeline { position: fixed; inset: 0; z-index: 1; }

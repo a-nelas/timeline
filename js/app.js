@@ -28,7 +28,7 @@
   /* Timeline                                                          */
   /* ---------------------------------------------------------------- */
   var hashTimer = null;
-  var earth = new Earth($("earth"), "img/");
+  var space = new Space($("space"));
   var lastCenterPx = null;
   var nowEl = $("now");
 
@@ -39,11 +39,11 @@
   var tl = new Timeline($("timeline"), data, {
     onSelect: function (ev) { select(ev ? ev.id : null); },
     onViewChange: function (center, ppy) {
-      // Moving through time turns the globe.
+      // Moving through time spins the black hole's disk.
       var px = center * ppy;
-      if (lastCenterPx !== null && earth.gl) {
+      if (lastCenterPx !== null && space.gl) {
         var d = px - lastCenterPx;
-        if (Math.abs(d) < 4000) earth.spin(d);
+        if (Math.abs(d) < 4000) space.spin(d);
       }
       lastCenterPx = px;
       updateNow(center);

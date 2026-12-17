@@ -1,5 +1,5 @@
 /*
- * Canvas timeline drawn over the Earth. One horizontal axis through the middle of the screen:
+ * Canvas timeline drawn across the black hole. One horizontal axis through the middle of the screen:
  * Bible history lanes above it, church history lanes below it.
  * Positions are astronomical years (1 BC = 0) with a fractional part for months/days.
  */
