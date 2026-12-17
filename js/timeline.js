@@ -18,6 +18,12 @@
     shadow: "rgba(0,3,12,0.92)"
   };
 
+  // Era colours sweep through the spectrum, violet at Creation to red at the time of the end.
+  function eraColor(i, n, alpha) {
+    var h = 268 - (i / (n - 1)) * 260;
+    return "hsla(" + h.toFixed(0) + ",72%,64%," + (alpha == null ? 1 : alpha) + ")";
+  }
+
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
@@ -300,50 +306,30 @@
     var ctx = this.ctx, W = this.width, self = this;
     var lang = I18N.lang;
 
-    // Era names above the line, with a notch at each boundary
+    // The line itself: one coloured segment per era, split by small gaps and fading
+    // towards the screen edges. Era names are shown on hover instead of on the bar.
     ctx.save();
-    ctx.shadowColor = C.shadow; ctx.shadowBlur = 6;
-    this.data.eras.forEach(function (era) {
+    var n = this.data.eras.length;
+    // A dark bed under the bar keeps the colours and the gaps legible over the bright disk.
+    ctx.fillStyle = "rgba(0,2,10,0.6)";
+    ctx.fillRect(0, ay - 3.5, W, 7);
+    this.data.eras.forEach(function (era, i) {
       var a = era.start < 0 ? era.start + 1 : era.start;
       var b = era.end < 0 ? era.end + 1 : era.end;
       var x0 = self.x(a), x1 = self.x(b);
       if (x1 < 0 || x0 > W) return;
-      ctx.strokeStyle = C.faint;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(Math.round(x0) + 0.5, ay - 14); ctx.lineTo(Math.round(x0) + 0.5, ay);
-      ctx.stroke();
-      var font = "italic 400 14px " + SANS;
-      var name = era.name[lang];
-      var tw = self.measure(name, font);
-      var vx0 = Math.max(x0, 0), vx1 = Math.min(x1, W);
-      if (vx1 - vx0 > tw + 16) {
-        ctx.font = font;
-        ctx.fillStyle = C.muted;
-        ctx.textBaseline = "alphabetic";
-        var tx = clamp((vx0 + vx1) / 2 - tw / 2, vx0 + 8, vx1 - tw - 8);
-        // Keep clear of the year marker in the middle of the line.
-        var gap = 60, mid = W / 2;
-        if (tx < mid + gap && tx + tw > mid - gap) {
-          if (mid - gap - tw - 8 >= vx0 + 8) tx = mid - gap - tw - 8;
-          else if (mid + gap + 8 + tw <= vx1 - 8) tx = mid + gap + 8;
-          else tx = -1;
-        }
-        if (tx >= 0) haloText(ctx, name, tx, ay - 9);
-      }
+      var g = x1 - x0 > 8 ? 2 : 0;
+      var l = Math.max(x0 + g, -10), r = Math.min(x1 - g, W + 10);
+      var grad = ctx.createLinearGradient(0, 0, W, 0);
+      grad.addColorStop(0, eraColor(i, n, 0.3));
+      grad.addColorStop(0.28, eraColor(i, n, 1));
+      grad.addColorStop(0.72, eraColor(i, n, 1));
+      grad.addColorStop(1, eraColor(i, n, 0.3));
+      ctx.fillStyle = grad;
+      ctx.shadowColor = eraColor(i, n, 0.6);
+      ctx.shadowBlur = 8;
+      ctx.fillRect(l, ay - 2, r - l, 4);
     });
-    ctx.restore();
-
-    // The line itself: bright in the middle, fading towards the edges
-    var grad = ctx.createLinearGradient(0, 0, W, 0);
-    grad.addColorStop(0, "rgba(200,225,255,0.15)");
-    grad.addColorStop(0.5, "rgba(235,244,255,0.95)");
-    grad.addColorStop(1, "rgba(200,225,255,0.15)");
-    ctx.save();
-    ctx.shadowColor = C.axisGlow; ctx.shadowBlur = 10;
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(W, ay); ctx.stroke();
     ctx.restore();
 
     // Ticks and year labels below the line
@@ -617,13 +603,31 @@
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
+  // The era under the pointer, if it is on the coloured bar.
+  P.eraAt = function (x, y) {
+    if (Math.abs(y - this.axisY()) > 9) return null;
+    var t = this.yearAt(x), eras = this.data.eras;
+    for (var i = 0; i < eras.length; i++) {
+      var a = eras[i].start < 0 ? eras[i].start + 1 : eras[i].start;
+      var b = eras[i].end < 0 ? eras[i].end + 1 : eras[i].end;
+      if (t >= a && t < b) return { era: eras[i], a: a, b: b };
+    }
+    return null;
+  };
+
   P.showTooltip = function (ev, p) {
-    if (!ev) { this.tooltip.hidden = true; return; }
+    var era = ev ? null : this.eraAt(p.x, p.y);
+    if (!ev && !era) { this.tooltip.hidden = true; return; }
     this.tooltip.innerHTML = "";
     var t = document.createElement("strong");
-    t.textContent = ev.title[I18N.lang];
     var d = document.createElement("span");
-    d.textContent = I18N.formatDate(ev, true);
+    if (ev) {
+      t.textContent = ev.title[I18N.lang];
+      d.textContent = I18N.formatDate(ev, true);
+    } else {
+      t.textContent = era.era.name[I18N.lang];
+      d.textContent = I18N.formatYear(era.a) + " – " + I18N.formatYear(era.b);
+    }
     this.tooltip.appendChild(t);
     this.tooltip.appendChild(d);
     this.tooltip.hidden = false;
@@ -704,7 +708,7 @@
       }
       if (e.pointerType === "mouse") {
         var ev = self.hitTest(p.x, p.y);
-        c.style.cursor = ev ? "pointer" : "grab";
+        c.style.cursor = ev ? "pointer" : self.eraAt(p.x, p.y) ? "help" : "grab";
         self.showTooltip(ev, p);
       }
     });

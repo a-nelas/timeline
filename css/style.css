@@ -9,6 +9,7 @@
   --glass-fill: rgba(14, 22, 40, 0.34);
   --glass-edge: rgba(255, 255, 255, 0.16);
   --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --title: "Michroma", "Eurostile", "Segoe UI", sans-serif;
   --text: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -91,16 +92,17 @@ button { font: inherit; color: inherit; }
 /* Intro ------------------------------------------------------------------- */
 .intro {
   position: fixed; z-index: 5; top: 22px; left: 22px;
-  padding: 7px 22px 8px;
+  padding: 13px 24px 12px;
   border-radius: 999px;
 }
 .intro h1 {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--title);
   font-weight: 400;
-  font-size: 30px;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  margin-right: -0.22em;
 }
 
 /* Controls ------------------------------------------------------------------ */
@@ -196,40 +198,6 @@ button { font: inherit; color: inherit; }
   text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px;
 }
 
-/* List view ------------------------------------------------------------------- */
-.list-view {
-  position: fixed; inset: 0; z-index: 10;
-  overflow: auto;
-  background: rgba(0, 4, 14, 0.62);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  backdrop-filter: blur(22px) saturate(140%);
-  padding: 96px 20px 80px;
-}
-.list-head { max-width: 780px; margin: 0 auto 8px; }
-#list-body { max-width: 780px; margin: 0 auto; }
-.list-era { margin: 30px 0 4px; }
-.list-era h2 {
-  position: sticky; top: -96px; z-index: 1;
-  margin: 0; padding: 10px 0 8px;
-  font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: 0;
-  border-bottom: 1px solid var(--glass-edge);
-}
-.list-era h2 small { font-family: var(--text); font-size: 14px; letter-spacing: 0; color: var(--dust); font-weight: 400; margin-left: 10px; }
-.list-item {
-  display: grid; grid-template-columns: 150px 1fr; gap: 16px;
-  width: 100%; text-align: left;
-  padding: 12px 10px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  background: none; cursor: pointer; border-radius: 10px;
-}
-.list-item:hover { background: rgba(255, 255, 255, 0.06); }
-.list-date { font-size: 14.5px; color: var(--dust); font-variant-numeric: tabular-nums; padding-top: 2px; }
-.list-title { font-weight: 600; font-size: 17px; display: flex; align-items: center; gap: 9px; }
-.list-title .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-.list-desc { display: block; font-size: 15.5px; color: var(--dust); margin-top: 3px; line-height: 1.45; }
-.list-empty { text-align: center; color: var(--dust); padding: 60px 0; }
-body.list-mode .chips, body.list-mode .now { visibility: hidden; }
-body.list-mode .detail { z-index: 12; }
-body.list-mode .controls, body.list-mode .intro { z-index: 11; }
 
 /* About ------------------------------------------------------------------------- */
 .about {
@@ -250,8 +218,8 @@ body.list-mode .controls, body.list-mode .intro { z-index: 11; }
 
 /* Small screens ---------------------------------------------------------------- */
 @media (max-width: 760px) {
-  .intro { top: 12px; left: 50%; transform: translateX(-50%); padding: 5px 20px 6px; }
-  .intro h1 { font-size: 25px; }
+  .intro { top: 12px; left: 50%; transform: translateX(-50%); padding: 11px 20px 10px; }
+  .intro h1 { font-size: 15px; }
   .controls { top: auto; bottom: 66px; left: 12px; right: 12px; }
   .search { flex: 1; }
   .search input, .search input:focus, .search input:not(:placeholder-shown) { width: 100%; }
@@ -262,8 +230,6 @@ body.list-mode .controls, body.list-mode .intro { z-index: 11; }
     border-radius: 22px 22px 0 0;
     padding-bottom: calc(18px + env(safe-area-inset-bottom));
   }
-  .list-view { padding: 90px 12px 130px; }
-  .list-item { grid-template-columns: 1fr; gap: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

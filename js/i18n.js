@@ -7,11 +7,7 @@
       intro: "Bible and church history from Creation to today, dated as Seventh-day Adventists read it. Drag sideways to travel through time; scroll or pinch to zoom.",
       introShort: "Bible and church history, Creation to today. Drag to travel; pinch to zoom.",
       search: "Search events",
-      list: "Show as a list",
-      closeList: "Back to the timeline",
       centerYear: "Year at the centre",
-      viewTimeline: "Timeline",
-      viewList: "List",
       about: "About the dates",
       zoomIn: "Zoom in",
       zoomOut: "Zoom out",
@@ -40,18 +36,14 @@
         "<h3>Sources</h3>" +
         "<p>The Bible; Ellen G. White, <em>Patriarchs and Prophets</em>, <em>Prophets and Kings</em>, <em>The Desire of Ages</em>, <em>The Acts of the Apostles</em> and <em>The Great Controversy</em>; the <em>SDA Bible Commentary</em> and <em>SDA Encyclopedia</em>; and standard church histories. Descriptions are short summaries, not quotations.</p>" +
         "<h3>How to use it</h3>" +
-        "<p>Scroll or pinch to zoom, drag to move, and click an event for details. Use the category buttons to hide lanes, search to find an event, and the List view for a readable list. The address bar keeps your place, so you can share a link to any view.</p>"
+        "<p>Scroll or pinch to zoom, drag to move, and click an event for details. Use the category buttons to hide lanes and search to find an event. The address bar keeps your place, so you can share a link to any view.</p>"
     },
     pt: {
       title: "Linha do Tempo",
       intro: "A história bíblica e da igreja, da Criação aos nossos dias, com as datas usadas pelos Adventistas do Sétimo Dia. Arraste para os lados para viajar no tempo; use a roda do rato ou o gesto de pinça para aproximar.",
       introShort: "História bíblica e da igreja, da Criação aos nossos dias. Arraste para viajar; use a pinça para aproximar.",
       search: "Pesquisar eventos",
-      list: "Ver como lista",
-      closeList: "Voltar à linha do tempo",
       centerYear: "Ano no centro",
-      viewTimeline: "Linha do tempo",
-      viewList: "Lista",
       about: "Sobre as datas",
       zoomIn: "Aproximar",
       zoomOut: "Afastar",
@@ -80,7 +72,7 @@
         "<h3>Fontes</h3>" +
         "<p>A Bíblia; Ellen G. White, <em>Patriarcas e Profetas</em>, <em>Profetas e Reis</em>, <em>O Desejado de Todas as Nações</em>, <em>Atos dos Apóstolos</em> e <em>O Grande Conflito</em>; o <em>Comentário Bíblico ASD</em> e a <em>Enciclopédia ASD</em>; e histórias da igreja de referência. As descrições são resumos breves, não citações.</p>" +
         "<h3>Como usar</h3>" +
-        "<p>Use a roda do rato ou o gesto de pinça para aproximar, arraste para mover e clique num evento para ver os detalhes. Use os botões das categorias para ocultar faixas, a pesquisa para encontrar um evento e a vista de Lista para uma leitura mais fácil. A barra de endereço guarda a sua posição, por isso pode partilhar uma ligação para qualquer vista.</p>"
+        "<p>Use a roda do rato ou o gesto de pinça para aproximar, arraste para mover e clique num evento para ver os detalhes. Use os botões das categorias para ocultar faixas e a pesquisa para encontrar um evento. A barra de endereço guarda a sua posição, por isso pode partilhar uma ligação para qualquer vista.</p>"
     }
   };
 

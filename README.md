@@ -11,7 +11,7 @@ Bible history sits above the line and church history below it. The black hole's 
 - One lane per category, plus a lane for the prophetic periods (70 weeks, 2300 days, 1260 years …) and signs.
 - Zoom with the mouse wheel, trackpad or pinch, from the whole 6,000 years down to individual months; drag to move.
 - Click an event for its full date, description and Bible/book reference.
-- Search (accent-insensitive), category filters, and a List view for reading and screen readers.
+- Search (accent-insensitive) and category filters.
 - English / Portuguese toggle.
 - A real-time WebGL black hole: light rays are traced through curved space, so the accretion disk is lensed over and under the shadow and the stars bend around it. Resolution adapts to the device's speed.
 - The address bar keeps the current view, so any view can be shared as a link.
@@ -58,7 +58,7 @@ then visit http://localhost:8000.
 - `js/data.js`: categories, eras and events
 - `js/space.js`: the WebGL black hole background
 - `js/timeline.js`: the canvas timeline (zoom, drag with momentum, label placement)
-- `js/app.js`: search, filters, list view, detail panel, URL state
+- `js/app.js`: search, filters, detail panel, URL state
 
 ## Credits
 

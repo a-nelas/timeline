@@ -22,7 +22,7 @@
   data.events.forEach(function (ev) { eventById[ev.id] = ev; });
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { view: "timeline", hidden: {}, query: "", selected: null, matchList: [], matchIndex: -1 };
+  var state = { hidden: {}, query: "", selected: null, matchList: [], matchIndex: -1 };
 
   /* ---------------------------------------------------------------- */
   /* Timeline                                                          */
@@ -88,7 +88,6 @@
     tl.relabel();
     updateNow(tl.center());
     updatePads();
-    if (state.view === "list") buildList();
     if (state.selected) showDetail(eventById[state.selected]);
   }
 
@@ -123,7 +122,6 @@
         b.setAttribute("aria-pressed", !state.hidden[c.id]);
         tl.setHidden(state.hidden);
         runSearch();
-        if (state.view === "list") buildList();
       });
       nav.appendChild(b);
     });
@@ -163,7 +161,6 @@
     searchTimer = setTimeout(function () {
       state.query = searchInput.value;
       runSearch();
-      if (state.view === "list") buildList();
     }, 120);
   });
   searchInput.addEventListener("keydown", function (e) {
@@ -174,12 +171,10 @@
       if (!state.matchList.length) return;
       state.matchIndex = (state.matchIndex + 1) % state.matchList.length;
       var ev = state.matchList[state.matchIndex];
-      if (state.view === "list") { setView("timeline"); }
       select(ev.id);
       tl.focusEvent(ev);
     } else if (e.key === "Escape") {
       searchInput.value = ""; state.query = ""; runSearch();
-      if (state.view === "list") buildList();
     }
   });
 
@@ -223,93 +218,11 @@
   $("detail-show").addEventListener("click", function () {
     var ev = eventById[state.selected];
     if (!ev) return;
-    setView("timeline");
     tl.focusEvent(ev);
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && state.selected && !$("about").open && document.activeElement !== searchInput) select(null);
   });
-
-  /* ---------------------------------------------------------------- */
-  /* List view                                                         */
-  /* ---------------------------------------------------------------- */
-  function eraOf(ev) {
-    for (var i = data.eras.length - 1; i >= 0; i--) {
-      if (ev.x0 >= astro(data.eras[i].start)) return i;
-    }
-    return 0;
-  }
-
-  function buildList() {
-    var root = $("list-body");
-    root.innerHTML = "";
-    var inner = document.createElement("div");
-    inner.className = "list-inner";
-    root.appendChild(inner);
-    var lang = I18N.lang;
-    var matchSet = state.query.trim() ? new Set(state.matchList.map(function (e) { return e.id; })) : null;
-    var groups = {};
-    data.events.forEach(function (ev) {
-      if (state.hidden[ev.cat]) return;
-      if (matchSet && !matchSet.has(ev.id)) return;
-      var i = eraOf(ev);
-      (groups[i] = groups[i] || []).push(ev);
-    });
-    var any = false;
-    data.eras.forEach(function (era, i) {
-      var evs = groups[i];
-      if (!evs) return;
-      any = true;
-      var sec = document.createElement("section");
-      sec.className = "list-era";
-      var h = document.createElement("h2");
-      h.textContent = era.name[lang];
-      var small = document.createElement("small");
-      small.textContent = I18N.formatYear(astro(era.start)) + " – " + I18N.formatYear(astro(era.end));
-      h.appendChild(small);
-      sec.appendChild(h);
-      evs.forEach(function (ev) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "list-item";
-        var d = document.createElement("span");
-        d.className = "list-date";
-        d.textContent = I18N.formatDate(ev, false);
-        var body = document.createElement("span");
-        var t = document.createElement("span");
-        t.className = "list-title";
-        var dot = document.createElement("span");
-        dot.className = "dot"; dot.style.background = catById[ev.cat].color;
-        t.appendChild(dot);
-        t.appendChild(document.createTextNode(ev.title[lang]));
-        var desc = document.createElement("span");
-        desc.className = "list-desc";
-        desc.textContent = ev.desc[lang];
-        body.appendChild(t); body.appendChild(desc);
-        b.appendChild(d); b.appendChild(body);
-        b.addEventListener("click", function () { select(ev.id); });
-        sec.appendChild(b);
-      });
-      inner.appendChild(sec);
-    });
-    if (!any) {
-      var p = document.createElement("p");
-      p.className = "list-empty";
-      p.textContent = I18N.t("noResults");
-      inner.appendChild(p);
-    }
-  }
-
-  function setView(v) {
-    state.view = v;
-    $("list-view").hidden = v !== "list";
-    $("list-btn").setAttribute("aria-pressed", v === "list");
-    document.body.classList.toggle("list-mode", v === "list");
-    if (v === "list") buildList();
-    scheduleHash();
-  }
-  $("list-btn").addEventListener("click", function () { setView(state.view === "list" ? "timeline" : "list"); });
-  $("list-close").addEventListener("click", function () { setView("timeline"); });
 
   /* ---------------------------------------------------------------- */
   /* About                                                             */
@@ -330,7 +243,6 @@
       "lang=" + I18N.lang
     ];
     if (state.selected) parts.push("e=" + encodeURIComponent(state.selected));
-    if (state.view === "list") parts.push("v=list");
     history.replaceState(null, "", "#" + parts.join("&"));
   }
   function readHash() {
@@ -351,9 +263,8 @@
   var c = parseFloat(h.c), z = parseFloat(h.z);
   if (isFinite(c) && isFinite(z) && z > 0) tl.setView(c, z);
   if (h.e && eventById[h.e]) select(h.e);
-  if (h.v === "list") setView("list");
   updatePads();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { tl.relabel(); updatePads(); });
 
-  window.APP = { timeline: tl, data: data, select: select, setView: setView };
+  window.APP = { timeline: tl, data: data, select: select };
 })();
