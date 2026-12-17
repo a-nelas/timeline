@@ -32,8 +32,16 @@
   var lastCenterPx = null;
   var nowEl = $("now");
 
+  // The year at the centre: a large number with a small BC/AD beside it.
+  var nowNum = document.createElement("span"), nowEra = document.createElement("span");
+  nowNum.className = "now-num"; nowEra.className = "now-era";
+  nowEl.appendChild(nowNum); nowEl.appendChild(nowEra);
   function updateNow(center) {
-    nowEl.textContent = I18N.formatYear(Math.floor(center));
+    var a = Math.floor(center);
+    nowNum.textContent = a <= 0 ? 1 - a : a;
+    nowEra.textContent = a <= 0 ? I18N.t("bc") : a < 1000 ? I18N.t("ad") : "";
+    // English writes "AD 15" but "15 BC"; Portuguese puts both after the number.
+    nowEl.classList.toggle("era-first", I18N.lang === "en" && a > 0);
   }
 
   var tl = new Timeline($("timeline"), data, {
@@ -57,7 +65,7 @@
     var H = window.innerHeight;
     var chips = $("chips").getBoundingClientRect();
     var controls = $("controls").getBoundingClientRect();
-    var topEdge = controls.top < H / 2 ? controls.bottom : 8;
+    var topEdge = Math.max(controls.top < H / 2 ? controls.bottom : 8, nowEl.getBoundingClientRect().bottom);
     var bottomEdge = Math.min(chips.top, controls.top > H / 2 ? controls.top : H);
     tl.setPads(Math.round(topEdge + 12), Math.round(H - bottomEdge + 12));
   }

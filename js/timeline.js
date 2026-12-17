@@ -56,7 +56,7 @@
     this.coast = null;
 
     this.resize();
-    this.fit(false);
+    this.home(false);
     this.bind();
   }
 
@@ -158,6 +158,14 @@
   P.fit = function (animate) {
     var ppy = this.minPpy();
     var center = (MIN_YEAR + MAX_YEAR) / 2;
+    if (animate) this.animateTo(center, ppy); else this.setView(center, ppy);
+  };
+
+  // The opening view: the life of Jesus, from just before His birth to Stephen (AD 34).
+  P.home = function (animate) {
+    var a = -6, b = 37;                       // astronomical years: 7 BC to AD 37
+    var ppy = this.width / (b - a);
+    var center = (a + b) / 2;
     if (animate) this.animateTo(center, ppy); else this.setView(center, ppy);
   };
 
