@@ -14,15 +14,16 @@
   "use strict";
 
   var categories = [
-    { id: "antediluvian", color: "#5f7f1f", name: { en: "Adam & Eve · Before the Flood", pt: "Adão e Eva · Antes do Dilúvio" } },
-    { id: "patriarchs",   color: "#a87908", name: { en: "Patriarchs", pt: "Patriarcas" } },
-    { id: "prophets",     color: "#1d7f87", name: { en: "Prophets", pt: "Profetas" } },
-    { id: "kings",        color: "#5847ad", name: { en: "Kings & Nations", pt: "Reis e Nações" } },
-    { id: "jesus",        color: "#c0392b", name: { en: "Jesus & the Apostles", pt: "Jesus e os Apóstolos" } },
-    { id: "catholic",     color: "#8a3a5c", name: { en: "Catholic Church", pt: "Igreja Católica" } },
-    { id: "protestant",   color: "#cc6519", name: { en: "Protestants", pt: "Protestantes" } },
-    { id: "sda",          color: "#2270a8", name: { en: "Seventh-day Adventists", pt: "Adventistas do Sétimo Dia" } },
-    { id: "prophecy",     color: "#6e604c", name: { en: "Prophetic periods & signs", pt: "Períodos proféticos e sinais" } }
+    // side: "up" lanes sit above the axis (Bible history), the rest below it (church history).
+    { id: "antediluvian", side: "up", color: "#9BCB5A", name: { en: "Adam & Eve to the Flood", pt: "De Adão ao Dilúvio" } },
+    { id: "patriarchs",   side: "up", color: "#E8B84A", name: { en: "Patriarchs", pt: "Patriarcas" } },
+    { id: "prophets",     side: "up", color: "#52CBD0", name: { en: "Prophets", pt: "Profetas" } },
+    { id: "kings",        side: "up", color: "#A596FF", name: { en: "Kings & nations", pt: "Reis e nações" } },
+    { id: "jesus",        side: "up", color: "#FF7466", name: { en: "Jesus & the apostles", pt: "Jesus e os apóstolos" } },
+    { id: "catholic",     color: "#E084B0", name: { en: "Catholic Church", pt: "Igreja Católica" } },
+    { id: "protestant",   color: "#FFA05A", name: { en: "Protestants", pt: "Protestantes" } },
+    { id: "sda",          color: "#62B6FF", name: { en: "Seventh-day Adventists", pt: "Adventistas do Sétimo Dia" } },
+    { id: "prophecy",     color: "#D2C2A4", name: { en: "Prophetic periods & signs", pt: "Períodos proféticos e sinais" } }
   ];
 
   var eras = [

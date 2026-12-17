@@ -28,11 +28,40 @@
   /* Timeline                                                          */
   /* ---------------------------------------------------------------- */
   var hashTimer = null;
+  var earth = new Earth($("earth"), "img/");
+  var lastCenterPx = null;
+  var nowEl = $("now");
+
+  function updateNow(center) {
+    nowEl.textContent = I18N.formatYear(Math.floor(center));
+  }
+
   var tl = new Timeline($("timeline"), data, {
     onSelect: function (ev) { select(ev ? ev.id : null); },
-    onViewChange: function () { scheduleHash(); },
+    onViewChange: function (center, ppy) {
+      // Moving through time turns the globe.
+      var px = center * ppy;
+      if (lastCenterPx !== null && earth.gl) {
+        var d = px - lastCenterPx;
+        if (Math.abs(d) < 4000) earth.spin(d);
+      }
+      lastCenterPx = px;
+      updateNow(center);
+      scheduleHash();
+    },
     ariaLabel: function () { return I18N.t("title"); }
   });
+
+  // Keep the lanes clear of the glass panels at the top and bottom.
+  function updatePads() {
+    var H = window.innerHeight;
+    var intro = $("intro").getBoundingClientRect();
+    var chips = $("chips").getBoundingClientRect();
+    var controls = $("controls").getBoundingClientRect();
+    var bottomEdge = Math.min(chips.top, controls.top > H / 2 ? controls.top : H);
+    tl.setPads(Math.round(intro.bottom + 12), Math.round(H - bottomEdge + 12));
+  }
+  window.addEventListener("resize", updatePads);
 
   /* ---------------------------------------------------------------- */
   /* Language                                                          */
@@ -57,6 +86,8 @@
     buildChips();
     runSearch();
     tl.relabel();
+    updateNow(tl.center());
+    updatePads();
     if (state.view === "list") buildList();
     if (state.selected) showDetail(eventById[state.selected]);
   }
@@ -210,7 +241,7 @@
   }
 
   function buildList() {
-    var root = $("list-view");
+    var root = $("list-body");
     root.innerHTML = "";
     var inner = document.createElement("div");
     inner.className = "list-inner";
@@ -271,17 +302,14 @@
 
   function setView(v) {
     state.view = v;
-    $("timeline-view").hidden = v !== "timeline";
     $("list-view").hidden = v !== "list";
-    $("view-timeline").classList.toggle("active", v === "timeline");
-    $("view-list").classList.toggle("active", v === "list");
+    $("list-btn").setAttribute("aria-pressed", v === "list");
     document.body.classList.toggle("list-mode", v === "list");
     if (v === "list") buildList();
-    else tl.resize();
     scheduleHash();
   }
-  $("view-timeline").addEventListener("click", function () { setView("timeline"); });
-  $("view-list").addEventListener("click", function () { setView("list"); });
+  $("list-btn").addEventListener("click", function () { setView(state.view === "list" ? "timeline" : "list"); });
+  $("list-close").addEventListener("click", function () { setView("timeline"); });
 
   /* ---------------------------------------------------------------- */
   /* Zoom buttons, about                                               */
@@ -327,6 +355,8 @@
   if (isFinite(c) && isFinite(z) && z > 0) tl.setView(c, z);
   if (h.e && eventById[h.e]) select(h.e);
   if (h.v === "list") setView("list");
+  updatePads();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { tl.relabel(); updatePads(); });
 
   window.APP = { timeline: tl, data: data, select: select, setView: setView };
 })();

@@ -3,72 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Biblical & Church History Timeline</title>
-  <meta name="description" content="A zoomable timeline from Creation to today: patriarchs, prophets, kings, Jesus, and key Catholic, Protestant and Seventh-day Adventist dates. In English and Portuguese.">
-  <meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232270a8'/%3E%3Cpath d='M5 17h22' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='17' r='3.2' fill='%23fff'/%3E%3Ccircle cx='22' cy='17' r='3.2' fill='%23fff'/%3E%3C/svg%3E">
+  <title>Timeline</title>
+  <meta name="description" content="A zoomable timeline from Creation to today over the Earth seen from space: patriarchs, prophets, kings, Jesus, and Catholic, Protestant and Seventh-day Adventist dates. In English and Portuguese.">
+  <meta name="theme-color" content="#000208">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23000208'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%232f6fb0'/%3E%3Cpath d='M2 16h28' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;600&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <h1 data-i18n="title">Biblical &amp; Church History Timeline</h1>
-      <p class="subtitle" data-i18n="subtitle"></p>
-    </div>
-    <div class="tools">
-      <div class="search">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
-        <input id="search" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" aria-label="Search">
-        <span id="search-count" class="search-count" aria-live="polite"></span>
-      </div>
-      <div class="seg zoom" role="group">
-        <button type="button" id="zoom-out" data-i18n-title="zoomOut" aria-label="Zoom out">−</button>
-        <button type="button" id="zoom-fit" data-i18n-title="fitAll" aria-label="Show everything">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4"/></svg>
-        </button>
-        <button type="button" id="zoom-in" data-i18n-title="zoomIn" aria-label="Zoom in">+</button>
-      </div>
-      <div class="seg" role="group" aria-label="View">
-        <button type="button" id="view-timeline" class="active" data-i18n="viewTimeline">Timeline</button>
-        <button type="button" id="view-list" data-i18n="viewList">List</button>
-      </div>
-      <div class="seg lang" role="group" data-i18n-label="language">
-        <button type="button" data-lang="en" lang="en">EN</button>
-        <button type="button" data-lang="pt" lang="pt">PT</button>
-      </div>
-      <button type="button" id="about-btn" class="link-btn" data-i18n="about">About the dates</button>
-    </div>
+  <canvas id="earth" class="earth" aria-hidden="true"></canvas>
+  <div id="timeline" class="timeline"></div>
+  <div class="center-line" aria-hidden="true"></div>
+  <output id="now" class="now glass" data-i18n-label="centerYear"></output>
+
+  <header id="intro" class="intro glass">
+    <h1 data-i18n="title">Timeline</h1>
+    <p class="intro-long" data-i18n="intro"></p>
+    <p class="intro-short" data-i18n="introShort"></p>
   </header>
 
-  <nav class="chips" id="chips" data-i18n-label="categories"></nav>
+  <div id="controls" class="controls glass">
+    <label class="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+      <input id="search" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" data-i18n-label="search">
+      <span id="search-count" class="search-count" aria-live="polite"></span>
+    </label>
+    <div class="lang" role="group" data-i18n-label="language">
+      <button type="button" data-lang="en" lang="en">EN</button>
+      <button type="button" data-lang="pt" lang="pt">PT</button>
+    </div>
+    <div class="zoom" role="group">
+      <button type="button" id="zoom-out" class="icon-btn" data-i18n-title="zoomOut">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg>
+      </button>
+      <button type="button" id="zoom-fit" class="icon-btn" data-i18n-title="fitAll">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4"/></svg>
+      </button>
+      <button type="button" id="zoom-in" class="icon-btn" data-i18n-title="zoomIn">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg>
+      </button>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="list-btn" class="icon-btn" data-i18n-title="list" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r="1"/><circle cx="3.5" cy="10" r="1"/><circle cx="3.5" cy="15" r="1"/></svg>
+    </button>
+    <button type="button" id="about-btn" class="icon-btn" data-i18n-title="about">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5"/><circle cx="10" cy="6.2" r=".6"/></svg>
+    </button>
+  </div>
 
-  <main id="main">
-    <section id="timeline-view" class="timeline-view">
-      <div id="timeline" class="timeline"></div>
-      <p class="hint" data-i18n="hint"></p>
-    </section>
+  <nav id="chips" class="chips glass" data-i18n-label="categories"></nav>
 
-    <section id="list-view" class="list-view" hidden></section>
 
-    <aside id="detail" class="detail" hidden aria-live="polite">
-      <button type="button" class="detail-close" id="detail-close" data-i18n-title="close" aria-label="Close">×</button>
-      <div class="detail-cat" id="detail-cat"></div>
-      <h2 id="detail-title"></h2>
-      <p class="detail-date" id="detail-date"></p>
-      <p class="detail-desc" id="detail-desc"></p>
-      <p class="detail-ref" id="detail-ref"></p>
-      <button type="button" class="primary" id="detail-show" data-i18n="showOnTimeline">Show on timeline</button>
-    </aside>
-  </main>
+  <aside id="detail" class="detail glass" hidden aria-live="polite">
+    <button type="button" class="icon-btn detail-close" id="detail-close" data-i18n-title="close">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    </button>
+    <p class="detail-cat" id="detail-cat"></p>
+    <h2 id="detail-title"></h2>
+    <p class="detail-date" id="detail-date"></p>
+    <p class="detail-desc" id="detail-desc"></p>
+    <p class="detail-ref" id="detail-ref"></p>
+    <button type="button" class="text-btn" id="detail-show" data-i18n="showOnTimeline">Show on timeline</button>
+  </aside>
 
-  <dialog id="about" class="about">
+  <section id="list-view" class="list-view" hidden>
+    <div class="list-head">
+      <button type="button" class="text-btn" id="list-close" data-i18n="closeList">Back to the timeline</button>
+    </div>
+    <div id="list-body"></div>
+  </section>
+
+  <dialog id="about" class="about glass">
     <div id="about-body"></div>
-    <form method="dialog"><button class="primary" data-i18n="close">Close</button></form>
+    <form method="dialog"><button class="text-btn" data-i18n="close">Close</button></form>
   </dialog>
 
   <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/earth.js"></script>
   <script src="js/timeline.js"></script>
   <script src="js/app.js"></script>
 </body>

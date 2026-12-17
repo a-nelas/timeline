@@ -1,6 +1,8 @@
-# Biblical & Church History Timeline
+# Timeline
 
-A zoomable timeline from Creation to today, with the dates used by Seventh-day Adventists: Adam and Eve, the patriarchs, prophets and kings, Jesus and the apostles, and key dates of the Catholic Church, the Protestant Reformation and the Seventh-day Adventist Church. Available in English and Portuguese.
+A zoomable timeline from Creation to today, drawn across the Earth seen from space, with the dates used by Seventh-day Adventists: Adam and Eve, the patriarchs, prophets and kings, Jesus and the apostles, and key dates of the Catholic Church, the Protestant Reformation and the Seventh-day Adventist Church. Available in English and Portuguese.
+
+Bible history sits above the line and church history below it. Dragging through time turns the globe.
 
 **Live site:** https://a-nelas.github.io/timeline/
 
@@ -10,7 +12,8 @@ A zoomable timeline from Creation to today, with the dates used by Seventh-day A
 - Zoom with the mouse wheel, trackpad or pinch, from the whole 6,000 years down to individual months; drag to move.
 - Click an event for its full date, description and Bible/book reference.
 - Search (accent-insensitive), category filters, and a List view for reading and screen readers.
-- English / Portuguese toggle; light and dark themes.
+- English / Portuguese toggle.
+- A real-time WebGL Earth (day map, city lights, clouds, ocean glint, atmosphere) over a star field.
 - The address bar keeps the current view, so any view can be shared as a link.
 
 ## How the dates were chosen
@@ -48,8 +51,14 @@ then visit http://localhost:8000.
 ## Files
 
 - `index.html`: page layout
-- `css/style.css`: styles (light and dark)
+- `css/style.css`: styles and glass panels
 - `js/i18n.js`: English/Portuguese interface text, date formatting, reference translation
 - `js/data.js`: categories, eras and events
-- `js/timeline.js`: the canvas timeline (zoom, pan, label placement)
+- `js/earth.js`: the WebGL Earth background
+- `js/timeline.js`: the canvas timeline (zoom, drag with momentum, label placement)
 - `js/app.js`: search, filters, list view, detail panel, URL state
+- `img/`: Earth texture maps
+
+## Credits
+
+Earth textures come from the [three.js](https://github.com/mrdoob/three.js) examples (MIT licence) and are derived from NASA's Blue Marble and Earth at Night imagery. Fonts: Cinzel and Alegreya Sans from Google Fonts.

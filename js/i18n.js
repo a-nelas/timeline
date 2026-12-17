@@ -3,9 +3,13 @@
 
   var STRINGS = {
     en: {
-      title: "Biblical & Church History Timeline",
-      subtitle: "From Creation to today, with the dates used by Seventh-day Adventists",
-      search: "Search events…",
+      title: "Timeline",
+      intro: "Bible and church history from Creation to today, dated as Seventh-day Adventists read it. Drag sideways to travel through time; scroll or pinch to zoom.",
+      introShort: "Bible and church history, Creation to today. Drag to travel; pinch to zoom.",
+      search: "Search events",
+      list: "Show as a list",
+      closeList: "Back to the timeline",
+      centerYear: "Year at the centre",
       viewTimeline: "Timeline",
       viewList: "List",
       about: "About the dates",
@@ -39,9 +43,13 @@
         "<p>Scroll or pinch to zoom, drag to move, and click an event for details. Use the category buttons to hide lanes, search to find an event, and the List view for a readable list. The address bar keeps your place, so you can share a link to any view.</p>"
     },
     pt: {
-      title: "Linha do Tempo da História Bíblica e da Igreja",
-      subtitle: "Da Criação aos nossos dias, com as datas usadas pelos Adventistas do Sétimo Dia",
-      search: "Pesquisar eventos…",
+      title: "Linha do Tempo",
+      intro: "A história bíblica e da igreja, da Criação aos nossos dias, com as datas usadas pelos Adventistas do Sétimo Dia. Arraste para os lados para viajar no tempo; use a roda do rato ou o gesto de pinça para aproximar.",
+      introShort: "História bíblica e da igreja, da Criação aos nossos dias. Arraste para viajar; use a pinça para aproximar.",
+      search: "Pesquisar eventos",
+      list: "Ver como lista",
+      closeList: "Voltar à linha do tempo",
+      centerYear: "Ano no centro",
       viewTimeline: "Linha do tempo",
       viewList: "Lista",
       about: "Sobre as datas",
