@@ -65,8 +65,8 @@
     "  float phi=atan(p.z,p.x);",
     "  float ang=phi-uTime*2.4*pow(r,-1.5);",
     "  vec2 cs=vec2(cos(ang),sin(ang));",
-    "  float big=fbm3(vec3(cs*1.6,r*1.1));",
-    "  float fil=fbm3(vec3(cs*3.2,r*6.5)+big*1.5);",
+    "  float big=fbm3(vec3(cs*1.6,r*1.1-uTime*0.35));",
+    "  float fil=fbm3(vec3(cs*3.2,r*6.5+uTime*0.6)+big*1.5);",
     "  float dens=0.25+1.1*big*big+0.55*fil*fil;",
     "  dens*=0.75+0.25*sin(r*1.7+big*5.0);",
     "  float I=profile(r)*dens;",
@@ -75,7 +75,8 @@
     "  float D=1.0/(1.0-beta*dot(vdir,-rd));",
     "  float g=D*sqrt(max(1.0-1.0/r,0.0));",
     "  float temp=pow(profile(r)+0.05,0.25)*1.05*g;",
-    "  vec3 c=blackbody(temp)*I*pow(g,3.0)*4.2;",
+    "  float flick=0.9+0.2*noise3(vec3(cs*2.0,uTime*1.7));",
+    "  vec3 c=blackbody(temp)*pow(I,1.45)*pow(g,4.0)*8.0*flick;",
     "  alpha=clamp(I*2.4,0.0,0.97);",
     "  return c;",
     "}",
@@ -98,7 +99,7 @@
     // Glowing haze around the disk, integrated along the bent ray
     "    float rc=length(pos.xz);",
     "    float hz=profile(max(rc,RIN+0.01))*exp(-abs(pos.y)*1.8)*(1.0-alpha);",
-    "    haze+=vec3(1.0,0.55,0.22)*hz*dt*0.045;",
+    "    haze+=vec3(1.0,0.5,0.2)*hz*hz*dt*0.05;",
     "    if(pos.y*np.y<0.0){",
     "      vec3 p=mix(pos,np,pos.y/(pos.y-np.y));",
     "      float a;vec3 c=disk(p,normalize(dir),a);",
@@ -109,14 +110,26 @@
     "    if(r>70.0&&dot(pos,dir)>0.0)break;",
     "    if(alpha>0.985)break;",
     "  }",
-    "  if(!hole)col+=sky(normalize(dir))*(1.0-alpha);",
+    "  if(!hole)col+=sky(normalize(dir))*(1.0-alpha)*0.7;",
     "  col+=haze;",
+    // Glare, as when looking into the sun: a bloom ring around the shadow, a long
+    // horizontal streak along the disk and a faint starburst. All in screen space.
+    "  float rr=length(uv);",
+    "  float pulse=0.85+0.15*sin(uTime*2.3)+0.06*sin(uTime*5.1);",
+    "  float ring=exp(-abs(rr-0.17)*14.0)*0.8+exp(-rr*3.0)*0.22;",
+    "  float side=1.0+0.55*smoothstep(0.3,-0.3,uv.x/max(rr,1e-3)*cos(uYaw*0.0));",
+    "  float streak=exp(-abs(uv.y)*85.0)*exp(-abs(uv.x)*1.15)*1.6+exp(-abs(uv.y)*22.0)*exp(-abs(uv.x)*2.4)*0.5;",
+    "  float a=atan(uv.y,uv.x);",
+    "  float rays=pow(abs(cos(a*7.0+0.4)),60.0)+pow(abs(cos(a*11.0+1.3)),90.0)*0.6;",
+    "  float burst=rays*exp(-rr*5.5)*0.9;",
+    "  vec3 glare=vec3(1.0,0.78,0.52)*ring*side+vec3(0.95,0.9,1.0)*streak+vec3(1.0,0.86,0.66)*burst;",
+    "  col+=glare*pulse*0.6*(hole?0.08:1.0);",
     // Filmic tone mapping (ACES fit), then a touch of grain against banding
-    "  col*=0.68;",
+    "  col*=0.52;",
     "  col=clamp((col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14),0.0,1.0);",
     "  col*=uReady;",
     "  vec2 v=gl_FragCoord.xy/uRes-0.5;",
-    "  col*=1.0-0.55*pow(length(v)*1.3,2.6);",
+    "  col*=1.0-0.75*pow(length(v)*1.35,2.2);",
     "  col+=(hash13(vec3(gl_FragCoord.xy,uTime))-0.5)/255.0;",
     "  gl_FragColor=vec4(col,1.0);",
     "}"
@@ -185,7 +198,7 @@
 
   // Dragging the timeline by px pixels spins the disk up and swings the view around the hole.
   S.spin = function (px) {
-    this.spinVel = Math.max(-0.08, Math.min(0.08, this.spinVel + px * 0.00045));
+    this.spinVel = Math.max(-0.16, Math.min(0.16, this.spinVel + px * 0.0009));
     this.yaw += px * 0.00045;
     this.dirty = true;
   };
@@ -210,7 +223,7 @@
     var ready = 1 - Math.pow(1 - fade, 3);
     if (ready !== this.ready) { this.ready = ready; this.dirty = true; }
     if (!this.reduce) {
-      this.time += dt * 0.00055;          // steady rotation
+      this.time += dt * 0.0011;           // steady rotation
       this.yaw += dt * 0.0000045;         // a very slow drift of the view
       this.dirty = true;
     }
