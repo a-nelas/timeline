@@ -13,7 +13,7 @@ Events sit along a coloured bar divided into eras. Behind it, NASA's visualisati
 - Click an event for its full date, description and Bible/book reference.
 - Search (accent-insensitive); click a category at the bottom to jump to its period.
 - English / Portuguese toggle.
-- NASA's scientific visualisation of a black hole, seen nearly edge-on, looping behind the bar; dragging through time spins the disk up to about twice its speed.
+- NASA's scientific visualisation of a black hole, seen nearly edge-on, looping behind the bar; dragging through time spins the disk up to about three times its speed.
 - The address bar keeps the current view, so any view can be shared as a link.
 
 ## How the dates were chosen

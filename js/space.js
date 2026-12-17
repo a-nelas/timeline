@@ -3,7 +3,7 @@
  * disk, seen nearly edge-on (NASA Goddard Space Flight Center / Jeremy Schnittman, SVS 13326).
  *
  * The video is a 30 fps loop of the disk orbiting. Dragging the timeline eases it up to about
- * twice its pace and back down. A 30 fps video can't be shown evenly at in-between speeds (the
+ * three times its pace and back down. A 30 fps video can't be shown evenly at in-between speeds (the
  * browser skips frames and holds others), and the loop restart stalls briefly, so the video
  * is drawn through WebGL instead: the last few decoded frames are kept, and each screen
  * refresh blends the two frames either side of a smoothly running clock. The motion then
@@ -13,8 +13,8 @@
   "use strict";
 
   var REST_RATE = 1;              // playback speed when nothing moves
-  var MAX_RATE = 2.2;             // playback speed at a fast drag
-  var SLOTS = 8;                  // decoded frames kept for blending
+  var MAX_RATE = 3.2;             // playback speed at a fast drag
+  var SLOTS = 12;                 // decoded frames kept for blending
   var LAG = 0.09;                 // how far (in wall-clock seconds) the blend trails the newest frame
 
   function Space(video) {
@@ -125,7 +125,7 @@
   // Dragging the timeline by px pixels speeds the disk up.
   Space.prototype.spin = function (px) {
     if (this.reduce) return;
-    this.target = Math.min(MAX_RATE - REST_RATE, this.target + Math.abs(px) * 0.01);
+    this.target = Math.min(MAX_RATE - REST_RATE, this.target + Math.abs(px) * 0.015);
   };
 
   Space.prototype.loop = function (now) {
