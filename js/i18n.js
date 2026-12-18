@@ -7,6 +7,7 @@
       intro: "Bible and church history from Creation to today, dated as Seventh-day Adventists read it. Drag sideways to travel through time; scroll or pinch to zoom.",
       introShort: "Bible and church history, Creation to today. Drag to travel; pinch to zoom.",
       search: "Search events",
+      matches: "Matching events",
       centerYear: "Year at the centre",
       about: "About the dates",
       zoomIn: "Zoom in",
@@ -35,7 +36,7 @@
         "<h3>Sources</h3>" +
         "<p>The Bible; Ellen G. White, <em>Patriarchs and Prophets</em>, <em>Prophets and Kings</em>, <em>The Desire of Ages</em>, <em>The Acts of the Apostles</em> and <em>The Great Controversy</em>; the <em>SDA Bible Commentary</em> and <em>SDA Encyclopedia</em>; and standard church histories. Descriptions are short summaries, not quotations.</p>" +
         "<h3>How to use it</h3>" +
-        "<p>Scroll or pinch to zoom, drag to move, and click an event for details. Click a category at the bottom to jump to its period, or search to find an event. The address bar keeps your place, so you can share a link to any view.</p>" +
+        "<p>Scroll or pinch to zoom, drag to move, and click an event for details. Click a category at the bottom to jump to its period, or just start typing to search. The address bar keeps your place, so you can share a link to any view.</p>" +
         "<h3>Black hole</h3>" +
         "<p>Visualisation by NASA's Goddard Space Flight Center / Jeremy Schnittman (Scientific Visualization Studio, 13326).</p>"
     },
@@ -44,6 +45,7 @@
       intro: "A história bíblica e da igreja, da Criação aos nossos dias, com as datas usadas pelos Adventistas do Sétimo Dia. Arraste para os lados para viajar no tempo; use a roda do rato ou o gesto de pinça para aproximar.",
       introShort: "História bíblica e da igreja, da Criação aos nossos dias. Arraste para viajar; use a pinça para aproximar.",
       search: "Pesquisar eventos",
+      matches: "Eventos encontrados",
       centerYear: "Ano no centro",
       about: "Sobre as datas",
       zoomIn: "Aproximar",
@@ -72,7 +74,7 @@
         "<h3>Fontes</h3>" +
         "<p>A Bíblia; Ellen G. White, <em>Patriarcas e Profetas</em>, <em>Profetas e Reis</em>, <em>O Desejado de Todas as Nações</em>, <em>Atos dos Apóstolos</em> e <em>O Grande Conflito</em>; o <em>Comentário Bíblico ASD</em> e a <em>Enciclopédia ASD</em>; e histórias da igreja de referência. As descrições são resumos breves, não citações.</p>" +
         "<h3>Como usar</h3>" +
-        "<p>Use a roda do rato ou o gesto de pinça para aproximar, arraste para mover e clique num evento para ver os detalhes. Clique numa categoria em baixo para ir ao seu período, ou use a pesquisa para encontrar um evento. A barra de endereço guarda a sua posição, por isso pode partilhar uma ligação para qualquer vista.</p>" +
+        "<p>Use a roda do rato ou o gesto de pinça para aproximar, arraste para mover e clique num evento para ver os detalhes. Clique numa categoria em baixo para ir ao seu período, ou comece simplesmente a escrever para pesquisar. A barra de endereço guarda a sua posição, por isso pode partilhar uma ligação para qualquer vista.</p>" +
         "<h3>Buraco negro</h3>" +
         "<p>Visualização do Goddard Space Flight Center da NASA / Jeremy Schnittman (Scientific Visualization Studio, 13326).</p>"
     }

@@ -11,7 +11,7 @@ Events sit along a coloured bar divided into eras. Behind it, NASA's visualisati
 - Events sit right against the bar, coloured by category; they stack above and below only where they overlap in time. The prophetic periods (70 weeks, 2300 days, 1260 years …) are drawn as bars.
 - Zoom with the mouse wheel, trackpad or pinch, from the whole 6,000 years down to individual months; drag to move.
 - Click an event for its full date, description and Bible/book reference.
-- Search (accent-insensitive); click a category at the bottom to jump to its period.
+- Start typing anywhere to search (accent-insensitive), then pick from the list of matches; click a category at the bottom to jump to its period.
 - English / Portuguese toggle.
 - NASA's scientific visualisation of a black hole, seen nearly edge-on, looping behind the bar; dragging through time spins the disk up to about three times its speed.
 - The address bar keeps the current view, so any view can be shared as a link.

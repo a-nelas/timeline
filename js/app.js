@@ -159,50 +159,112 @@
   /* ---------------------------------------------------------------- */
   function norm(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
+  var searchInput = $("search"), results = $("search-results");
+
   function runSearch() {
+    state.query = searchInput.value;
     var q = norm(state.query.trim());
     var count = $("search-count");
+    state.matchIndex = -1;
     if (!q) {
-      state.matchList = []; state.matchIndex = -1;
+      state.matchList = [];
       tl.setMatches(null);
       count.textContent = "";
+      drawResults();
       return;
     }
     var lang = I18N.lang;
     var terms = q.split(/\s+/);
-    var list = data.events.filter(function (ev) {
-      if (state.hidden[ev.cat]) return false;
-      var hay = norm(ev.title[lang] + " " + ev.desc[lang] + " " + ev.shortDate + " " + I18N.translateRef(ev.ref, lang));
-      return terms.every(function (t) { return hay.indexOf(t) >= 0; });
+    function has(text) { return terms.every(function (t) { return text.indexOf(t) >= 0; }); }
+    // Events matched by name come first, then those matched by description, date or reference.
+    var byTitle = [], byText = [];
+    data.events.forEach(function (ev) {
+      if (state.hidden[ev.cat]) return;
+      var title = norm(ev.title[lang]);
+      if (has(title)) byTitle.push(ev);
+      else if (has(title + " " + norm(ev.desc[lang] + " " + ev.shortDate + " " + I18N.translateRef(ev.ref, lang)))) byText.push(ev);
     });
-    state.matchList = list;
-    state.matchIndex = -1;
+    var list = state.matchList = byTitle.concat(byText);
     tl.setMatches(new Set(list.map(function (ev) { return ev.id; })));
     count.textContent = list.length ? I18N.t("results").replace("{n}", list.length) : I18N.t("noResults").replace(/\.$/, "");
+    drawResults();
   }
 
-  var searchInput = $("search");
-  var searchTimer = null;
-  searchInput.addEventListener("input", function () {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () {
-      state.query = searchInput.value;
-      runSearch();
-    }, 120);
-  });
+  // The list of matches, open only while the search box is in use.
+  function drawResults() {
+    results.innerHTML = "";
+    state.matchList.forEach(function (ev, i) {
+      var li = document.createElement("li");
+      li.id = "match-" + i;
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", "false");
+      var dot = document.createElement("span"), name = document.createElement("span"), date = document.createElement("span");
+      dot.className = "dot"; dot.style.background = catById[ev.cat].color;
+      name.className = "match-name"; name.textContent = ev.title[I18N.lang];
+      date.className = "match-date"; date.textContent = ev.shortDate;
+      li.appendChild(dot); li.appendChild(name); li.appendChild(date);
+      li.addEventListener("click", function () { pick(ev); });
+      results.appendChild(li);
+    });
+    results.scrollTop = 0;
+    searchInput.removeAttribute("aria-activedescendant");
+    showResults(document.activeElement === searchInput);
+  }
+  function showResults(open) {
+    open = open && state.matchList.length > 0;
+    results.hidden = !open;
+    searchInput.setAttribute("aria-expanded", String(open));
+  }
+  function highlight(i) {
+    var n = state.matchList.length;
+    if (!n) return;
+    var old = results.children[state.matchIndex];
+    if (old) old.setAttribute("aria-selected", "false");
+    state.matchIndex = (i + n) % n;
+    var li = results.children[state.matchIndex];
+    li.setAttribute("aria-selected", "true");
+    li.scrollIntoView({ block: "nearest" });
+    searchInput.setAttribute("aria-activedescendant", li.id);
+  }
+  function pick(ev) {
+    searchInput.blur();                // closes the list; the text stays for next time
+    select(ev.id);
+    tl.focusEvent(ev);
+  }
+
+  searchInput.addEventListener("input", runSearch);
+  searchInput.addEventListener("focus", function () { showResults(true); });
+  searchInput.addEventListener("blur", function () { showResults(false); });
   searchInput.addEventListener("keydown", function (e) {
+    if (e.isComposing) return;
     if (e.key === "Enter") {
       e.preventDefault();
-      state.query = searchInput.value;
-      runSearch.call(null);
-      if (!state.matchList.length) return;
-      state.matchIndex = (state.matchIndex + 1) % state.matchList.length;
-      var ev = state.matchList[state.matchIndex];
-      select(ev.id);
-      tl.focusEvent(ev);
+      var ev = state.matchList[Math.max(0, state.matchIndex)];
+      if (ev) pick(ev);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      highlight(state.matchIndex + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      highlight(state.matchIndex < 0 ? -1 : state.matchIndex - 1);
     } else if (e.key === "Escape") {
-      searchInput.value = ""; state.query = ""; runSearch();
+      searchInput.value = ""; runSearch();
     }
+  });
+  // Pressing on the list keeps the cursor in the box; pressing anywhere else leaves it.
+  results.addEventListener("mousedown", function (e) { e.preventDefault(); });
+  document.addEventListener("pointerdown", function (e) {
+    if (document.activeElement === searchInput && !$("search-box").contains(e.target)) searchInput.blur();
+  });
+
+  // Typing anywhere starts a search. The key isn't cancelled, so the browser types it into the
+  // box itself, accents included. 0, + and - stay with the timeline's zoom keys.
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || $("about").open) return;
+    if (document.activeElement === searchInput) return;
+    if (e.key !== "Dead" && !/^[\p{L}1-9]$/u.test(e.key)) return;
+    searchInput.focus();
+    searchInput.select();
   });
 
   /* ---------------------------------------------------------------- */
@@ -243,7 +305,9 @@
 
   $("detail-close").addEventListener("click", function () { select(null); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && state.selected && !$("about").open && document.activeElement !== searchInput) select(null);
+    if (e.key !== "Escape" || $("about").open || document.activeElement === searchInput) return;
+    if (state.selected) select(null);
+    else if (state.query) { searchInput.value = ""; runSearch(); }
   });
 
   /* ---------------------------------------------------------------- */
